@@ -1,0 +1,17 @@
+<section id="invoiceform" class="view active">
+<div class="welcome"><div><h1>Create invoice</h1><p>Record a new credit sale in your permanent ledger.</p></div></div>
+      <div class="card" style="max-width:850px">
+        <div class="notice">Invoice status and outstanding balance are computed from active allocations. Duplicate invoice numbers are skipped during imports.</div>
+        <div class="formgrid">
+          <div class="formgroup"><label>Retailer *</label><select class="field"><option>Select retailer</option><option>Ali Traders · AT-045</option><option>Malik Karyana · MK-021</option><option>New Star Store · NS-018</option></select></div>
+          <div class="formgroup"><label>Invoice number</label><input class="field" value="INV-1100"></div>
+          <div class="formgroup"><label>Invoice amount (PKR) *</label><input class="field" placeholder="0.00" type="number"></div>
+          <div class="formgroup"><label>Issue date *</label><input class="field" type="date" value="2026-12-07"></div>
+          <div class="formgroup full"><div class="notice warn">Credit limit check: if current applied outstanding + this invoice exceeds the retailer's limit, show a warning before saving. Owner may still proceed. Pending/unallocated payments do not reduce applied outstanding.</div></div>
+        </div>
+        <div class="formactions">
+          <button class="btn ghost" onclick="showView('invoices')">Cancel</button>
+          <button class="btn primary" onclick="toast('Invoice form preview — connect create-invoice API.')">Save invoice</button>
+        </div>
+      </div>
+</section>

@@ -1,0 +1,175 @@
+<!-- ==================== AUTHENTICATION & DUAL LOGIN GATEWAY ==================== -->
+<div id="auth" class="authwrap">
+  <section class="authhero" id="authHero">
+    <div>
+      <div class="brand" style="padding:0">
+        <div class="logo">L</div>
+        <div><strong>LedgerMatch</strong><small id="heroTagline">SMART RECEIVABLES & RECONCILIATION PLATFORM</small></div>
+      </div>
+      <h1 id="heroTitle">Know what’s paid.<br><span style="color:#65d5dc">Own what’s outstanding.</span></h1>
+      <p id="heroDesc">Invoice and payment reconciliation built for wholesalers and distributors. Keep your business ledger clear with automated matching, credit risk visibility, or switch to Super Admin to oversee platform tenants.</p>
+      <div class="authfeatures">
+        <span>✦ Intelligent 2-Tier Matching</span>
+        <span>◈ Retailer Credit & Risk</span>
+        <span>⛨ Isolated Business Workspaces</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="authpanel">
+    <!-- Primary Business Login + Two Clear Entry Options -->
+    <div class="authbox" id="loginBox">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+        <div class="logo" style="margin:0">L</div>
+        <span class="pill info">Frontend Prototype</span>
+      </div>
+      <h2>Sign in to LedgerMatch</h2>
+      <p>Choose a quick demo workspace below or sign in with your business owner credentials.</p>
+
+      <!-- Option A: Demo Business User & Option B: Super Admin Login -->
+      <div class="gateway-options">
+        <div class="opt-card">
+          <div>
+            <span class="opt-tag success">Option A · Business</span>
+            <strong style="display:block;margin-top:7px;font-size:14px">Demo Business User</strong>
+            <small class="muted" style="font-size:11.5px;display:block;margin-top:3px">Instant access to a sample wholesaler ledger (Peshawar).</small>
+          </div>
+          <button type="button" class="btn primary sm" style="width:100%;justify-content:center" onclick="loginDemoBusiness()">
+            Demo Business User →
+          </button>
+        </div>
+
+        <div class="opt-card admin-opt">
+          <div>
+            <span class="opt-tag purplepill">Option B · Platform</span>
+            <strong style="display:block;margin-top:7px;font-size:14px">Super Admin Login</strong>
+            <small class="muted" style="font-size:11.5px;display:block;margin-top:3px">Dedicated authentication for platform businesses, plans & logs.</small>
+          </div>
+          <button type="button" class="btn purple sm" style="width:100%;justify-content:center" onclick="authMode('adminLogin')">
+            Super Admin Login →
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-divider">Or Business Owner Sign In</div>
+
+      <form onsubmit="handleOwnerLogin(event)">
+        <div class="formgroup">
+          <label>Business Email or Username</label>
+          <input class="field" id="loginUser" placeholder="owner@business.com" value="assad@rehmandist.pk" required>
+        </div>
+        <div class="formgroup">
+          <label>Password</label>
+          <input class="field" id="loginPass" type="password" placeholder="Enter password" value="demo1234" required>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin:6px 0 16px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" checked> Remember workspace</label>
+          <span class="link" onclick="authMode('forgot')">Forgot password?</span>
+        </div>
+        <button type="submit" class="btn dark" style="width:100%;justify-content:center">Sign in as Business Owner →</button>
+      </form>
+
+      <div class="authswitch">
+        New wholesaler or distributor? <span class="link" onclick="authMode('register')">Create a business account</span>
+      </div>
+    </div>
+
+    <!-- Dedicated Super Admin Authentication Screen -->
+    <div class="authbox hidden" id="adminLoginBox">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+        <div class="logo admin-logo" style="margin:0">SA</div>
+        <span class="pill purplepill">Platform Administration</span>
+      </div>
+      <h2>Super Admin Login</h2>
+      <p>Authenticate to the separate LedgerMatch Super Admin portal. Business ledger access is intentionally separated.</p>
+
+      <form onsubmit="handleSuperAdminLogin(event)">
+        <div class="formgroup">
+          <label>Super Admin Email or Handle</label>
+          <input class="field" id="adminUser" value="superadmin@ledgermatch.pk" required>
+        </div>
+        <div class="formgroup">
+          <label>Security Passcode / Password</label>
+          <input class="field" id="adminPass" type="password" value="admin2026!" required>
+        </div>
+        <div class="formgroup">
+          <label>MFA Verification Code (Simulated)</label>
+          <input class="field" id="adminOtp" value="482910" maxlength="6" required>
+        </div>
+        <button type="submit" class="btn purple" style="width:100%;justify-content:center;margin-top:6px">
+          Enter Super Admin Portal →
+        </button>
+      </form>
+
+      <button type="button" class="btn ghost sm" style="width:100%;justify-content:center;margin-top:10px" onclick="loginDemoSuperAdmin()">
+        ⚡ Quick Demo Super Admin Sign-In
+      </button>
+
+      <div class="authswitch">
+        <span class="link" onclick="authMode('login')">← Back to main login options</span>
+      </div>
+    </div>
+
+    <!-- Business Self-Registration -->
+    <div class="authbox hidden" id="registerBox">
+      <div class="logo" style="margin-bottom:16px">L</div>
+      <h2>Create your business workspace</h2>
+      <p>Register an isolated business ledger for your wholesale or distribution operations.</p>
+      <form onsubmit="handleRegisterBusiness(event)">
+        <div class="formgrid">
+          <div class="formgroup">
+            <label>Owner full name *</label>
+            <input class="field" id="regOwner" placeholder="e.g. Tariq Mahmood" required>
+          </div>
+          <div class="formgroup">
+            <label>Phone number *</label>
+            <input class="field" id="regPhone" placeholder="+92 3XX XXXXXXX" required>
+          </div>
+          <div class="formgroup full">
+            <label>Business name *</label>
+            <input class="field" id="regBiz" placeholder="e.g. Khyber Wholesale & Distribution" required>
+          </div>
+          <div class="formgroup">
+            <label>Email address *</label>
+            <input class="field" id="regEmail" type="email" placeholder="you@business.com" required>
+          </div>
+          <div class="formgroup">
+            <label>City *</label>
+            <select class="field" id="regCity">
+              <option>Peshawar</option>
+              <option>D.I. Khan</option>
+              <option>Bannu</option>
+              <option>Mardan</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="formgroup">
+            <label>Password *</label>
+            <input class="field" id="regPass" type="password" placeholder="Create password" required>
+          </div>
+          <div class="formgroup">
+            <label>Confirm password *</label>
+            <input class="field" id="regPass2" type="password" placeholder="Repeat password" required>
+          </div>
+        </div>
+        <button type="submit" class="btn primary" style="width:100%;justify-content:center;margin-top:16px">Create business workspace →</button>
+      </form>
+      <div class="authswitch">Already registered? <span class="link" onclick="authMode('login')">Back to login</span></div>
+    </div>
+
+    <!-- Forgot Password -->
+    <div class="authbox hidden" id="forgotBox">
+      <div class="logo" style="margin-bottom:16px">L</div>
+      <h2>Reset password</h2>
+      <p>Enter your registered business email to prepare a simulated password reset link.</p>
+      <form onsubmit="handleForgotPassword(event)">
+        <div class="formgroup">
+          <label>Email address *</label>
+          <input class="field" id="forgotEmail" type="email" placeholder="you@business.com" required>
+        </div>
+        <button type="submit" class="btn primary" style="width:100%;justify-content:center;margin-top:12px">Send reset link</button>
+      </form>
+      <div class="authswitch"><span class="link" onclick="authMode('login')">← Back to sign in</span></div>
+    </div>
+  </section>
+</div>

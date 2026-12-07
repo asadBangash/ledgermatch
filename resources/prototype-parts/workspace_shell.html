@@ -1,0 +1,64 @@
+<!-- ==================== BUSINESS USER WORKSPACE ==================== -->
+<div id="workspace" class="app hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">L</div>
+      <div>
+        <strong>LedgerMatch</strong>
+        <small id="sideBizBadge">BUSINESS WORKSPACE</small>
+      </div>
+    </div>
+    <nav class="nav" id="ownerNav">
+      <div class="navlabel">Overview</div>
+      <button class="active" data-view="dashboard"><span class="ico">▦</span>Dashboard</button>
+
+      <div class="navlabel">Daily operations</div>
+      <button data-view="retailers"><span class="ico">♙</span>Retailers</button>
+      <button data-view="invoices"><span class="ico">▤</span>Invoices</button>
+      <button data-view="payments"><span class="ico">⇄</span>Payments</button>
+      <button data-view="bank"><span class="ico">⇧</span>Bank statement upload</button>
+      <button data-view="reconciliation"><span class="ico">⟲</span>Reconciliation</button>
+
+      <div class="navlabel">Review & control</div>
+      <button data-view="pending"><span class="ico">◷</span>Pending confirmation</button>
+      <button data-view="unallocated"><span class="ico">◌</span>Unallocated cash</button>
+      <button data-view="disputes"><span class="ico">⚑</span>Disputes</button>
+      <button data-view="allocations"><span class="ico">⌁</span>Allocation audit</button>
+      <button data-view="aliases"><span class="ico">⌘</span>Learned aliases</button>
+
+      <div class="navlabel">Business intelligence</div>
+      <button data-view="credit"><span class="ico">▣</span>Credit limits</button>
+      <button data-view="risk"><span class="ico">◈</span>Retailer risk</button>
+      <button data-view="aging"><span class="ico">▥</span>Outstanding & aging</button>
+      <button data-view="reminders"><span class="ico">✉</span>Reminders</button>
+      <button data-view="ask"><span class="ico">✧</span>Ask Your Ledger</button>
+      <button data-view="reports"><span class="ico">▧</span>Reports</button>
+
+      <div class="navlabel">Workspace</div>
+      <button data-view="settings"><span class="ico">⚙</span>Business settings</button>
+      <button data-view="profile"><span class="ico">◎</span>Owner profile</button>
+      <button data-view="retailerportal"><span class="ico">↗</span>Retailer confirmation preview</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div id="sideTenantInfo">Tenant: Rehman Distributors · Isolated Ledger</div>
+      <div class="small" style="margin-top:4px;color:#7186aa">Frontend Demo · No live backend</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn mobilemenu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div>
+          <div class="crumb">Business Workspace / <span id="crumb">Overview</span></div>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill info" id="tenantPill">Rehman Distributors</span>
+        <input class="search" id="globalSearchInput" placeholder="⌕  Jump to screen or search..." oninput="globalSearch(this.value)">
+        <button class="btn ghost sm" onclick="toast('Ledger isolation active: only your business records are shown.')">⛨ Isolated</button>
+        <button class="btn danger sm" onclick="logoutToGateway()">Logout</button>
+        <div class="avatar" id="ownerAvatar">AR</div>
+      </div>
+    </header>

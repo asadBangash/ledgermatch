@@ -1,0 +1,33 @@
+<section id="retailers" class="view active">
+<div class="welcome">
+        <div><h1>Retailers</h1><p>Manage shopkeepers, contact details, reference codes and credit limits.</p></div>
+        <button class="btn primary" onclick="openModal('Add retailer','retailer')">＋ Add retailer</button>
+      </div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Retailer directory <span class="muted small">· Your business retailers</span></h3>
+          <div class="filters">
+            <input class="field" placeholder="Search retailers..." oninput="filterTable(this, 'retailerTable')">
+            <select class="field" onchange="filterRetailerRisk(this.value)">
+              <option value="all">All risk levels</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="retailerTable">
+            <thead><tr><th>Retailer</th><th>Reference code</th><th>Phone</th><th>Outstanding</th><th>Credit limit</th><th>Risk</th><th></th></tr></thead>
+            <tbody>
+              <tr data-risk="high"><td><b>Ali Traders</b><div class="muted small">Peshawar</div></td><td>AT-045</td><td>03XX-1234567</td><td class="amount">Rs. 182,000</td><td>Rs. 200,000</td><td><span class="pill dangerpill">High · 86</span></td><td><button class="iconbtn" onclick="toast('Ali Traders (AT-045): Credit limit Rs. 200,000 · 91% utilized')">View</button></td></tr>
+              <tr data-risk="high"><td><b>Malik Karyana Store</b><div class="muted small">Peshawar</div></td><td>MK-021</td><td>03XX-7654321</td><td class="amount">Rs. 124,500</td><td>Rs. 150,000</td><td><span class="pill dangerpill">High · 79</span></td><td><button class="iconbtn" onclick="toast('Malik Karyana Store (MK-021): 2 partial invoices open')">View</button></td></tr>
+              <tr data-risk="medium"><td><b>New Star Store</b><div class="muted small">Bannu</div></td><td>NS-018</td><td>03XX-4567890</td><td class="amount">Rs. 96,000</td><td>Rs. 180,000</td><td><span class="pill warning">Medium · 64</span></td><td><button class="iconbtn" onclick="toast('New Star Store (NS-018): 1 payment pending confirmation')">View</button></td></tr>
+              <tr data-risk="medium"><td><b>Bilal &amp; Co.</b><div class="muted small">D.I. Khan</div></td><td>BC-009</td><td>03XX-8877665</td><td class="amount">Rs. 75,000</td><td>Rs. 120,000</td><td><span class="pill warning">Medium · 58</span></td><td><button class="iconbtn" onclick="toast('Bilal & Co. (BC-009): Healthy credit headroom')">View</button></td></tr>
+              <tr data-risk="low"><td><b>Hassan General Store</b><div class="muted small">Peshawar</div></td><td>HG-031</td><td>03XX-2223344</td><td class="amount">Rs. 32,000</td><td>Rs. 100,000</td><td><span class="pill success">Low · 22</span></td><td><button class="iconbtn" onclick="toast('Hassan General Store (HG-031): Timely settlements')">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="notice" style="margin-top:14px">Retailers are created and managed by the business owner. Retailers do not receive full workspace logins; they receive secure, limited confirmation links only when a payment needs verification.</div>
+</section>

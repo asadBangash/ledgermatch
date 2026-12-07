@@ -1,0 +1,16 @@
+<section id="pending" class="view active">
+<div class="welcome"><div><h1>Pending confirmation</h1><p>Held payments with a suspected retailer. No invoice balances are changed until validated.</p></div></div>
+      <div class="notice warn">Blind challenge: the retailer sees no amount, date, bank or other retailer details. They must enter the transaction ID from their own bank receipt.</div>
+      <div class="card tablecard">
+        <div class="tabletop"><h3>Confirmation queue · 8 open</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Payment</th><th>Candidate retailer</th><th>Confidence</th><th>Reasoning</th><th>Request status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>TXN-908612 · Rs. 58,000</td><td>New Star Store</td><td>72%</td><td>Name 74% · amount 70%</td><td><span class="pill warning">Open · 2 days left</span></td><td><button class="iconbtn" onclick="toast('Secure challenge link copied (demo).')">Copy link</button></td></tr>
+              <tr><td>TXN-908501 · Rs. 34,500</td><td>Malik Karyana</td><td>66%</td><td>Similar sender alias</td><td><span class="pill info">Not sent</span></td><td><button class="iconbtn" onclick="toast('Challenge draft created.')">Prepare</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+</section>

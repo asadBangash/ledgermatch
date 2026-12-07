@@ -1,0 +1,1949 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LedgerMatch — Reconciliation Workspace & Platform Portal</title>
+<style>
+:root{
+  --bg:#eef2f8;--panel:#fff;--ink:#182338;--muted:#7c879b;--line:#e6ebf2;
+  --nav:#101b32;--nav2:#192945;--blue:#4778f5;--blue-deep:#345fd0;
+  --cyan:#42c7d7;--green:#19a879;--amber:#e7a33d;--red:#e45d69;
+  --purple:#6d5dfc;--shadow:0 18px 45px rgba(29,49,83,.09);
+  --shadow-sm:0 6px 18px rgba(24,35,56,.06);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(circle at 82% 0,#e4edff 0,transparent 30%),var(--bg);
+  font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;
+  color:var(--ink);
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;background:transparent;color:inherit}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:262px;
+  background:linear-gradient(165deg,#101a30,#1c3154);
+  color:#dce7ff;
+  padding:22px 15px;
+  display:flex;
+  flex-direction:column;
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:20;
+  overflow:auto;
+}
+.sidebar.admin-side{
+  background:linear-gradient(165deg,#14132b,#25224c);
+}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 9px 22px}
+.logo{
+  width:39px;height:39px;border-radius:13px;
+  background:linear-gradient(135deg,#4b7bff,#42d0d5);
+  display:grid;place-items:center;color:#fff;font-weight:900;
+  box-shadow:0 8px 20px rgba(75,123,255,.35);flex:none;
+}
+.logo.admin-logo{background:linear-gradient(135deg,#6d5dfc,#38bdf8);box-shadow:0 8px 20px rgba(109,93,252,.35)}
+.brand strong{font-size:18px;letter-spacing:.2px;display:block}
+.brand small{display:block;color:#91a5c7;font-size:10px;margin-top:2px;letter-spacing:.6px}
+.navlabel{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#7186aa;padding:13px 12px 6px}
+.nav button{
+  width:100%;display:flex;gap:11px;align-items:center;text-align:left;
+  color:#aebed9;padding:10px 12px;border-radius:11px;margin:2px 0;transition:.18s;
+}
+.nav button:hover,.nav button.active{
+  background:linear-gradient(100deg,#3457a4,#28416d);
+  color:#fff;box-shadow:inset 3px 0 #55d1d4;
+}
+.sidebar.admin-side .nav button:hover,.sidebar.admin-side .nav button.active{
+  background:linear-gradient(100deg,#4839b8,#2f2c63);
+  box-shadow:inset 3px 0 #7dd3fc;
+}
+.nav .ico{width:19px;text-align:center;font-size:15px;opacity:.92}
+.sidebar-foot{margin-top:auto;padding:16px 9px 4px;color:#8ea2c3;font-size:11px;border-top:1px solid rgba(255,255,255,.08)}
+
+.main{margin-left:262px;width:calc(100% - 262px);padding:22px 28px 44px;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px;flex-wrap:wrap}
+.crumb{color:var(--muted);font-size:12px}
+.topbar h2{margin:3px 0 0;font-size:22px}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search{
+  background:#fff;border:1px solid var(--line);padding:9px 13px;
+  border-radius:12px;color:var(--ink);width:220px;outline:none;
+}
+.search:focus{border-color:#84a4ff;box-shadow:0 0 0 3px rgba(71,120,245,.12)}
+.avatar{
+  width:38px;height:38px;border-radius:13px;
+  background:linear-gradient(135deg,#d9e6ff,#a9c6ff);
+  display:grid;place-items:center;color:#3156a1;font-weight:800;font-size:12px;
+}
+.avatar.admin-av{background:linear-gradient(135deg,#e4e0ff,#c4b5fd);color:#4338ca}
+
+/* Views */
+.view{display:none;animation:fade .22s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.welcome h1{font-size:24px;margin:0 0 5px}
+.welcome p{margin:0;color:var(--muted)}
+.btn{
+  padding:9px 15px;border-radius:11px;background:#edf2ff;color:var(--blue-deep);
+  font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px;transition:.16s;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.btn.sm{padding:6px 11px;font-size:12px;border-radius:9px}
+.btn.primary{background:linear-gradient(120deg,#4778f5,#5a91ff);color:#fff;box-shadow:0 8px 18px rgba(71,120,245,.26)}
+.btn.purple{background:linear-gradient(120deg,#6d5dfc,#818cf8);color:#fff;box-shadow:0 8px 18px rgba(109,93,252,.25)}
+.btn.dark{background:#172845;color:#fff}
+.btn.ghost{background:#f4f6fa;color:#66738a}
+.btn.danger{background:#fff0f1;color:#c84d59}
+.btn.success{background:#e4f7ef;color:#14865f}
+
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}
+.stats-5{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:17px}
+.card{
+  background:rgba(255,255,255,.95);border:1px solid #e9eef5;
+  border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);
+}
+.stat{position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:95px;height:95px;border-radius:50%;right:-26px;top:-33px;background:var(--tint);opacity:.65}
+.stat .label{color:var(--muted);font-size:12px;font-weight:600}
+.stat .value{font-size:23px;font-weight:800;margin:10px 0 6px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.trend{font-size:11px;color:var(--green);font-weight:600}
+.stat-icon{position:absolute;right:15px;bottom:15px;width:34px;height:34px;border-radius:11px;background:var(--tint);display:grid;place-items:center;font-size:16px}
+
+.two{grid-template-columns:1.35fr 1fr}
+.two-equal{grid-template-columns:1fr 1fr}
+.three{grid-template-columns:repeat(3,1fr)}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.cardhead h3{margin:0;font-size:15px}
+.muted{color:var(--muted)}
+.small{font-size:11.5px}
+
+/* Bars & Lists */
+.barlist{display:grid;gap:13px}
+.barrow{display:grid;grid-template-columns:82px 1fr 78px;gap:10px;align-items:center;font-size:12px}
+.track{height:9px;border-radius:20px;background:#edf1f7;overflow:hidden}
+.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#4778f5,#4ac8d3)}
+.riskrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.person{display:flex;align-items:center;gap:10px}
+.miniavatar{width:32px;height:32px;border-radius:10px;background:#eaf0ff;color:#4b6cc4;display:grid;place-items:center;font-weight:800;font-size:11px;flex:none}
+.miniavatar.admin-mini{background:#ede9fe;color:#5b21b6}
+
+.pill{padding:5px 9px;border-radius:20px;font-size:10.5px;font-weight:800;display:inline-block;white-space:nowrap}
+.success{background:#e4f7ef;color:#14865f}
+.warning{background:#fff4df;color:#aa721b}
+.dangerpill{background:#ffeaec;color:#c74e5c}
+.info{background:#eaf0ff;color:#4268d2}
+.purplepill{background:#ede9fe;color:#5b21b6}
+.neutral{background:#eef1f5;color:#69758a}
+
+/* Tables */
+.tablecard{padding:0;overflow:hidden}
+.tabletop{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabletop h3{margin:0;font-size:15px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field{background:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:10px;color:var(--ink);outline:none;min-width:0}
+.field:focus{border-color:#84a4ff;box-shadow:0 0 0 3px rgba(71,120,245,.12)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:#8994a7;font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;background:#f8faff;padding:11px 16px;white-space:nowrap}
+td{padding:12px 16px;border-top:1px solid #edf0f5;font-size:12.5px;vertical-align:middle}
+tr:hover td{background:#fbfcff}
+.amount{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.iconbtn{padding:6px 10px;border-radius:8px;background:#f0f4ff;color:#4768bd;font-size:11.5px;font-weight:700}
+.iconbtn:hover{background:#e2eaff}
+
+/* Forms & Notices */
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.formgroup{display:grid;gap:6px}
+.formgroup label{font-size:11.5px;color:#64748b;font-weight:700}
+.formgroup.full{grid-column:1/-1}
+.formgroup input,.formgroup select,.formgroup textarea{width:100%}
+.formgroup textarea{min-height:85px;resize:vertical}
+.formactions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.notice{padding:12px 15px;border-radius:12px;background:#eef4ff;color:#3859a8;font-size:12px;margin-bottom:14px;border:1px solid rgba(71,120,245,.16)}
+.notice.warn{background:#fff6e7;color:#94671d;border-color:rgba(231,163,61,.28)}
+.notice.ok{background:#e7f8f1;color:#137956;border-color:rgba(25,168,121,.25)}
+.steps{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.step{flex:1;min-width:120px;padding:10px 12px;border-radius:12px;background:#f5f7fb;color:#8792a4;font-size:11.5px}
+.step.active{background:#eaf0ff;color:#4167d0;font-weight:800}
+.dropzone{border:1.5px dashed #a9bce9;border-radius:16px;padding:28px;text-align:center;background:#f7f9ff;color:#637493}
+.dropzone strong{display:block;font-size:15px;margin:8px;color:var(--ink)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.metricline{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.metricline:last-child{border-bottom:0}
+
+/* Auth & Dual Login Gateway */
+.authwrap{min-height:100vh;display:grid;grid-template-columns:1.08fr .92fr;background:#f4f7fc}
+.authhero{
+  background:radial-gradient(circle at 80% 15%,#3b6bba 0,transparent 32%),linear-gradient(145deg,#101a30,#1d3b67);
+  color:#fff;padding:64px 56px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;
+}
+.authhero.admin-hero{
+  background:radial-gradient(circle at 82% 16%,#5b4ce8 0,transparent 34%),linear-gradient(145deg,#131129,#262252);
+}
+.authhero:after{
+  content:"";position:absolute;width:480px;height:480px;border:1px solid rgba(255,255,255,.12);
+  border-radius:50%;right:-170px;bottom:-180px;box-shadow:0 0 0 36px rgba(255,255,255,.04),0 0 0 76px rgba(255,255,255,.025);
+}
+.authhero h1{font-size:38px;line-height:1.12;max-width:500px;margin:18px 0 14px;position:relative;z-index:2}
+.authhero p{color:#b8c9e6;line-height:1.65;max-width:460px;position:relative;z-index:2}
+.authfeatures{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;position:relative;z-index:2}
+.authfeatures span{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);padding:8px 12px;border-radius:30px;font-size:11.5px}
+
+.authpanel{display:grid;place-items:center;padding:32px 24px;overflow:auto}
+.authbox{width:min(450px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow)}
+.authbox h2{font-size:24px;margin:0 0 6px}
+.authbox>p{color:var(--muted);margin:0 0 18px;font-size:13px}
+.authbox .formgroup{margin-bottom:13px}
+.authswitch{text-align:center;color:var(--muted);margin-top:16px;font-size:12px}
+.link{color:var(--blue-deep);font-weight:800;cursor:pointer}
+
+/* Two Prominent Login Option Cards */
+.gateway-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.opt-card{
+  border:1.5px solid var(--line);border-radius:15px;padding:14px;
+  background:#f9fbff;transition:.18s;display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+}
+.opt-card:hover{border-color:#8cb0ff;transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.opt-card.admin-opt{background:#faf9ff;border-color:#e2dcff}
+.opt-card.admin-opt:hover{border-color:#8b7cf6}
+.opt-tag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;padding:3px 8px;border-radius:20px;display:inline-block;width:fit-content}
+
+.auth-divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px;margin:16px 0}
+.auth-divider:before,.auth-divider:after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* Tabs inside views */
+.subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.subtab{padding:8px 14px;border-radius:10px;background:#eef2f9;color:#526079;font-weight:700;font-size:12px}
+.subtab.active{background:var(--blue-deep);color:#fff}
+.subtab.admin-sub.active{background:var(--purple);color:#fff}
+
+/* Toggle switch */
+.switch-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.switch-row:last-child{border-bottom:0}
+
+/* Modal & Toast */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(11,24,52,.46);backdrop-filter:blur(2px);
+  z-index:40;display:grid;place-items:center;padding:18px;
+}
+.modal-card{
+  background:#fff;border:1px solid var(--line);border-radius:20px;
+  width:min(640px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:var(--shadow);
+}
+.toast{
+  position:fixed;right:22px;bottom:22px;background:#152641;color:#fff;
+  padding:12px 17px;border-radius:12px;box-shadow:var(--shadow);z-index:60;
+  display:none;font-size:12.5px;font-weight:600;max-width:380px;
+}
+.mobilemenu{display:none}
+.public-shell{max-width:520px;margin:0 auto}
+.public-brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.public-shell .card{padding:24px}
+.hidden{display:none!important}
+
+@media(max-width:1120px){
+  .stats-5{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:1050px){
+  .sidebar{width:228px}.main{margin-left:228px;width:calc(100% - 228px);padding:20px}
+  .stats,.stats-5{grid-template-columns:repeat(2,1fr)}.two,.two-equal{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .sidebar{transform:translateX(-100%);transition:.22s}.sidebar.open{transform:none}
+  .main{margin:0;width:100%;padding:16px}.mobilemenu{display:inline-flex}.topbar h2{font-size:18px}
+  .search{display:none}.stats,.stats-5,.three,.split,.gateway-options{grid-template-columns:1fr}
+  .authwrap{grid-template-columns:1fr}.authhero{display:none}.formgrid{grid-template-columns:1fr}.formgroup.full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== AUTHENTICATION & DUAL LOGIN GATEWAY ==================== -->
+<div id="auth" class="authwrap">
+  <section class="authhero" id="authHero">
+    <div>
+      <div class="brand" style="padding:0">
+        <div class="logo">L</div>
+        <div><strong>LedgerMatch</strong><small id="heroTagline">SMART RECEIVABLES & RECONCILIATION PLATFORM</small></div>
+      </div>
+      <h1 id="heroTitle">Know what’s paid.<br><span style="color:#65d5dc">Own what’s outstanding.</span></h1>
+      <p id="heroDesc">Invoice and payment reconciliation built for wholesalers and distributors. Keep your business ledger clear with automated matching, credit risk visibility, or switch to Super Admin to oversee platform tenants.</p>
+      <div class="authfeatures">
+        <span>✦ Intelligent 2-Tier Matching</span>
+        <span>◈ Retailer Credit & Risk</span>
+        <span>⛨ Isolated Business Workspaces</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="authpanel">
+    <!-- Primary Business Login + Two Clear Entry Options -->
+    <div class="authbox" id="loginBox">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+        <div class="logo" style="margin:0">L</div>
+        <span class="pill info">Frontend Prototype</span>
+      </div>
+      <h2>Sign in to LedgerMatch</h2>
+      <p>Choose a quick demo workspace below or sign in with your business owner credentials.</p>
+
+      <!-- Option A: Demo Business User & Option B: Super Admin Login -->
+      <div class="gateway-options">
+        <div class="opt-card">
+          <div>
+            <span class="opt-tag success">Option A · Business</span>
+            <strong style="display:block;margin-top:7px;font-size:14px">Demo Business User</strong>
+            <small class="muted" style="font-size:11.5px;display:block;margin-top:3px">Instant access to a sample wholesaler ledger (Peshawar).</small>
+          </div>
+          <button type="button" class="btn primary sm" style="width:100%;justify-content:center" onclick="loginDemoBusiness()">
+            Demo Business User →
+          </button>
+        </div>
+
+        <div class="opt-card admin-opt">
+          <div>
+            <span class="opt-tag purplepill">Option B · Platform</span>
+            <strong style="display:block;margin-top:7px;font-size:14px">Super Admin Login</strong>
+            <small class="muted" style="font-size:11.5px;display:block;margin-top:3px">Dedicated authentication for platform businesses, plans & logs.</small>
+          </div>
+          <button type="button" class="btn purple sm" style="width:100%;justify-content:center" onclick="authMode('adminLogin')">
+            Super Admin Login →
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-divider">Or Business Owner Sign In</div>
+
+      <form onsubmit="handleOwnerLogin(event)">
+        <div class="formgroup">
+          <label>Business Email or Username</label>
+          <input class="field" id="loginUser" placeholder="owner@business.com" value="assad@rehmandist.pk" required>
+        </div>
+        <div class="formgroup">
+          <label>Password</label>
+          <input class="field" id="loginPass" type="password" placeholder="Enter password" value="demo1234" required>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin:6px 0 16px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" checked> Remember workspace</label>
+          <span class="link" onclick="authMode('forgot')">Forgot password?</span>
+        </div>
+        <button type="submit" class="btn dark" style="width:100%;justify-content:center">Sign in as Business Owner →</button>
+      </form>
+
+      <div class="authswitch">
+        New wholesaler or distributor? <span class="link" onclick="authMode('register')">Create a business account</span>
+      </div>
+    </div>
+
+    <!-- Dedicated Super Admin Authentication Screen -->
+    <div class="authbox hidden" id="adminLoginBox">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+        <div class="logo admin-logo" style="margin:0">SA</div>
+        <span class="pill purplepill">Platform Administration</span>
+      </div>
+      <h2>Super Admin Login</h2>
+      <p>Authenticate to the separate LedgerMatch Super Admin portal. Business ledger access is intentionally separated.</p>
+
+      <form onsubmit="handleSuperAdminLogin(event)">
+        <div class="formgroup">
+          <label>Super Admin Email or Handle</label>
+          <input class="field" id="adminUser" value="superadmin@ledgermatch.pk" required>
+        </div>
+        <div class="formgroup">
+          <label>Security Passcode / Password</label>
+          <input class="field" id="adminPass" type="password" value="admin2026!" required>
+        </div>
+        <div class="formgroup">
+          <label>MFA Verification Code (Simulated)</label>
+          <input class="field" id="adminOtp" value="482910" maxlength="6" required>
+        </div>
+        <button type="submit" class="btn purple" style="width:100%;justify-content:center;margin-top:6px">
+          Enter Super Admin Portal →
+        </button>
+      </form>
+
+      <button type="button" class="btn ghost sm" style="width:100%;justify-content:center;margin-top:10px" onclick="loginDemoSuperAdmin()">
+        ⚡ Quick Demo Super Admin Sign-In
+      </button>
+
+      <div class="authswitch">
+        <span class="link" onclick="authMode('login')">← Back to main login options</span>
+      </div>
+    </div>
+
+    <!-- Business Self-Registration -->
+    <div class="authbox hidden" id="registerBox">
+      <div class="logo" style="margin-bottom:16px">L</div>
+      <h2>Create your business workspace</h2>
+      <p>Register an isolated business ledger for your wholesale or distribution operations.</p>
+      <form onsubmit="handleRegisterBusiness(event)">
+        <div class="formgrid">
+          <div class="formgroup">
+            <label>Owner full name *</label>
+            <input class="field" id="regOwner" placeholder="e.g. Tariq Mahmood" required>
+          </div>
+          <div class="formgroup">
+            <label>Phone number *</label>
+            <input class="field" id="regPhone" placeholder="+92 3XX XXXXXXX" required>
+          </div>
+          <div class="formgroup full">
+            <label>Business name *</label>
+            <input class="field" id="regBiz" placeholder="e.g. Khyber Wholesale & Distribution" required>
+          </div>
+          <div class="formgroup">
+            <label>Email address *</label>
+            <input class="field" id="regEmail" type="email" placeholder="you@business.com" required>
+          </div>
+          <div class="formgroup">
+            <label>City *</label>
+            <select class="field" id="regCity">
+              <option>Peshawar</option>
+              <option>D.I. Khan</option>
+              <option>Bannu</option>
+              <option>Mardan</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="formgroup">
+            <label>Password *</label>
+            <input class="field" id="regPass" type="password" placeholder="Create password" required>
+          </div>
+          <div class="formgroup">
+            <label>Confirm password *</label>
+            <input class="field" id="regPass2" type="password" placeholder="Repeat password" required>
+          </div>
+        </div>
+        <button type="submit" class="btn primary" style="width:100%;justify-content:center;margin-top:16px">Create business workspace →</button>
+      </form>
+      <div class="authswitch">Already registered? <span class="link" onclick="authMode('login')">Back to login</span></div>
+    </div>
+
+    <!-- Forgot Password -->
+    <div class="authbox hidden" id="forgotBox">
+      <div class="logo" style="margin-bottom:16px">L</div>
+      <h2>Reset password</h2>
+      <p>Enter your registered business email to prepare a simulated password reset link.</p>
+      <form onsubmit="handleForgotPassword(event)">
+        <div class="formgroup">
+          <label>Email address *</label>
+          <input class="field" id="forgotEmail" type="email" placeholder="you@business.com" required>
+        </div>
+        <button type="submit" class="btn primary" style="width:100%;justify-content:center;margin-top:12px">Send reset link</button>
+      </form>
+      <div class="authswitch"><span class="link" onclick="authMode('login')">← Back to sign in</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== BUSINESS USER WORKSPACE ==================== -->
+<div id="workspace" class="app hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">L</div>
+      <div>
+        <strong>LedgerMatch</strong>
+        <small id="sideBizBadge">BUSINESS WORKSPACE</small>
+      </div>
+    </div>
+    <nav class="nav" id="ownerNav">
+      <div class="navlabel">Overview</div>
+      <button class="active" data-view="dashboard"><span class="ico">▦</span>Dashboard</button>
+
+      <div class="navlabel">Daily operations</div>
+      <button data-view="retailers"><span class="ico">♙</span>Retailers</button>
+      <button data-view="invoices"><span class="ico">▤</span>Invoices</button>
+      <button data-view="payments"><span class="ico">⇄</span>Payments</button>
+      <button data-view="bank"><span class="ico">⇧</span>Bank statement upload</button>
+      <button data-view="reconciliation"><span class="ico">⟲</span>Reconciliation</button>
+
+      <div class="navlabel">Review & control</div>
+      <button data-view="pending"><span class="ico">◷</span>Pending confirmation</button>
+      <button data-view="unallocated"><span class="ico">◌</span>Unallocated cash</button>
+      <button data-view="disputes"><span class="ico">⚑</span>Disputes</button>
+      <button data-view="allocations"><span class="ico">⌁</span>Allocation audit</button>
+      <button data-view="aliases"><span class="ico">⌘</span>Learned aliases</button>
+
+      <div class="navlabel">Business intelligence</div>
+      <button data-view="credit"><span class="ico">▣</span>Credit limits</button>
+      <button data-view="risk"><span class="ico">◈</span>Retailer risk</button>
+      <button data-view="aging"><span class="ico">▥</span>Outstanding & aging</button>
+      <button data-view="reminders"><span class="ico">✉</span>Reminders</button>
+      <button data-view="ask"><span class="ico">✧</span>Ask Your Ledger</button>
+      <button data-view="reports"><span class="ico">▧</span>Reports</button>
+
+      <div class="navlabel">Workspace</div>
+      <button data-view="settings"><span class="ico">⚙</span>Business settings</button>
+      <button data-view="profile"><span class="ico">◎</span>Owner profile</button>
+      <button data-view="retailerportal"><span class="ico">↗</span>Retailer confirmation preview</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div id="sideTenantInfo">Tenant: Rehman Distributors · Isolated Ledger</div>
+      <div class="small" style="margin-top:4px;color:#7186aa">Frontend Demo · No live backend</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn mobilemenu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div>
+          <div class="crumb">Business Workspace / <span id="crumb">Overview</span></div>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill info" id="tenantPill">Rehman Distributors</span>
+        <input class="search" id="globalSearchInput" placeholder="⌕  Jump to screen or search..." oninput="globalSearch(this.value)">
+        <button class="btn ghost sm" onclick="toast('Ledger isolation active: only your business records are shown.')">⛨ Isolated</button>
+        <button class="btn danger sm" onclick="logoutToGateway()">Logout</button>
+        <div class="avatar" id="ownerAvatar">AR</div>
+      </div>
+    </header>
+
+    <!-- Business Dashboard -->
+    <section id="dashboard" class="view active">
+      <div class="welcome">
+        <div>
+          <h1 id="dashGreeting">Good morning, Assad 👋</h1>
+          <p id="dashSubtitle">Here’s your receivables overview for today — scoped strictly to your business ledger.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="runDemoReconciliation()">⟲ Run reconciliation</button>
+          <button class="btn primary" onclick="showView('invoiceform')">＋ Create invoice</button>
+        </div>
+      </div>
+
+      <div class="grid stats">
+        <div class="card stat" style="--tint:#e8efff">
+          <div class="label">Total outstanding</div>
+          <div class="value" id="kpiOutstanding">Rs. 2,485,600</div>
+          <div class="trend">↓ 4.8% vs last month</div>
+          <div class="stat-icon">↗</div>
+        </div>
+        <div class="card stat" style="--tint:#fff1da">
+          <div class="label">Unallocated cash</div>
+          <div class="value" id="kpiUnallocated">Rs. 184,500</div>
+          <div class="trend" style="color:#b37a21">Needs identification</div>
+          <div class="stat-icon">◌</div>
+        </div>
+        <div class="card stat" style="--tint:#e3f8f0">
+          <div class="label">Payments received</div>
+          <div class="value" id="kpiReceived">Rs. 846,200</div>
+          <div class="trend">↑ 12.4% this month</div>
+          <div class="stat-icon">⇄</div>
+        </div>
+        <div class="card stat" style="--tint:#ffeaec">
+          <div class="label">Pending confirmation</div>
+          <div class="value" id="kpiPending">08</div>
+          <div class="trend" style="color:#c75b67">3 need follow-up</div>
+          <div class="stat-icon">◷</div>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="card">
+          <div class="cardhead"><h3>Receivables aging</h3><span class="muted small">Based on applied allocations</span></div>
+          <div class="barlist">
+            <div class="barrow"><span>0–15 days</span><div class="track"><div class="fill" style="width:76%"></div></div><b>Rs. 845k</b></div>
+            <div class="barrow"><span>15–30 days</span><div class="track"><div class="fill" style="width:53%;background:linear-gradient(90deg,#e9b14d,#f2ce7b)"></div></div><b>Rs. 590k</b></div>
+            <div class="barrow"><span>30–60 days</span><div class="track"><div class="fill" style="width:38%;background:linear-gradient(90deg,#e98a58,#f3b17d)"></div></div><b>Rs. 420k</b></div>
+            <div class="barrow"><span>60+ days</span><div class="track"><div class="fill" style="width:57%;background:linear-gradient(90deg,#d85c6d,#ee9299)"></div></div><b>Rs. 630k</b></div>
+          </div>
+          <div class="notice" style="margin:16px 0 0">Aging excludes pending, unallocated and disputed payments until they are validly allocated.</div>
+        </div>
+
+        <div class="card">
+          <div class="cardhead"><h3>Highest-risk retailers</h3><button class="btn ghost sm" onclick="showView('risk')">View all</button></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar">AT</div><div><b>Ali Traders</b><div class="muted small">Rs. 182,000 outstanding</div></div></div><span class="pill dangerpill">High · 86</span></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar">MK</div><div><b>Malik Karyana</b><div class="muted small">Rs. 124,500 outstanding</div></div></div><span class="pill dangerpill">High · 79</span></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar">NS</div><div><b>New Star Store</b><div class="muted small">Rs. 96,000 outstanding</div></div></div><span class="pill warning">Medium · 64</span></div>
+          <div class="riskrow" style="border:0"><div class="person"><div class="miniavatar">BK</div><div><b>Bilal &amp; Co.</b><div class="muted small">Rs. 75,000 outstanding</div></div></div><span class="pill warning">Medium · 58</span></div>
+        </div>
+      </div>
+
+      <div class="grid two" style="margin-top:16px">
+        <div class="card">
+          <div class="cardhead"><h3>Pending actions</h3><button class="btn ghost sm" onclick="showView('pending')">Review queue</button></div>
+          <div class="metricline"><span>Payments awaiting retailer confirmation</span><b>08</b></div>
+          <div class="metricline"><span>Disputed payment claims</span><b style="color:var(--red)">02</b></div>
+          <div class="metricline"><span>Unallocated transactions</span><b>14</b></div>
+          <div class="metricline"><span>Overdue reminder drafts</span><b>11</b></div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><h3>Recent ledger activity</h3><span class="muted small">Today</span></div>
+          <div class="riskrow"><span>Payment PMT-2041 matched to 2 invoices</span><span class="pill success">Auto</span></div>
+          <div class="riskrow"><span>Invoice INV-1098 created</span><span class="muted small">10:42 AM</span></div>
+          <div class="riskrow" style="border:0"><span>Bank statement imported</span><span class="muted small">09:18 AM</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Retailers -->
+    <section id="retailers" class="view">
+      <div class="welcome">
+        <div><h1>Retailers</h1><p>Manage shopkeepers, contact details, reference codes and credit limits.</p></div>
+        <button class="btn primary" onclick="openModal('Add retailer','retailer')">＋ Add retailer</button>
+      </div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Retailer directory <span class="muted small">· Your business retailers</span></h3>
+          <div class="filters">
+            <input class="field" placeholder="Search retailers..." oninput="filterTable(this, 'retailerTable')">
+            <select class="field" onchange="filterRetailerRisk(this.value)">
+              <option value="all">All risk levels</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="retailerTable">
+            <thead><tr><th>Retailer</th><th>Reference code</th><th>Phone</th><th>Outstanding</th><th>Credit limit</th><th>Risk</th><th></th></tr></thead>
+            <tbody>
+              <tr data-risk="high"><td><b>Ali Traders</b><div class="muted small">Peshawar</div></td><td>AT-045</td><td>03XX-1234567</td><td class="amount">Rs. 182,000</td><td>Rs. 200,000</td><td><span class="pill dangerpill">High · 86</span></td><td><button class="iconbtn" onclick="toast('Ali Traders (AT-045): Credit limit Rs. 200,000 · 91% utilized')">View</button></td></tr>
+              <tr data-risk="high"><td><b>Malik Karyana Store</b><div class="muted small">Peshawar</div></td><td>MK-021</td><td>03XX-7654321</td><td class="amount">Rs. 124,500</td><td>Rs. 150,000</td><td><span class="pill dangerpill">High · 79</span></td><td><button class="iconbtn" onclick="toast('Malik Karyana Store (MK-021): 2 partial invoices open')">View</button></td></tr>
+              <tr data-risk="medium"><td><b>New Star Store</b><div class="muted small">Bannu</div></td><td>NS-018</td><td>03XX-4567890</td><td class="amount">Rs. 96,000</td><td>Rs. 180,000</td><td><span class="pill warning">Medium · 64</span></td><td><button class="iconbtn" onclick="toast('New Star Store (NS-018): 1 payment pending confirmation')">View</button></td></tr>
+              <tr data-risk="medium"><td><b>Bilal &amp; Co.</b><div class="muted small">D.I. Khan</div></td><td>BC-009</td><td>03XX-8877665</td><td class="amount">Rs. 75,000</td><td>Rs. 120,000</td><td><span class="pill warning">Medium · 58</span></td><td><button class="iconbtn" onclick="toast('Bilal & Co. (BC-009): Healthy credit headroom')">View</button></td></tr>
+              <tr data-risk="low"><td><b>Hassan General Store</b><div class="muted small">Peshawar</div></td><td>HG-031</td><td>03XX-2223344</td><td class="amount">Rs. 32,000</td><td>Rs. 100,000</td><td><span class="pill success">Low · 22</span></td><td><button class="iconbtn" onclick="toast('Hassan General Store (HG-031): Timely settlements')">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="notice" style="margin-top:14px">Retailers are created and managed by the business owner. Retailers do not receive full workspace logins; they receive secure, limited confirmation links only when a payment needs verification.</div>
+    </section>
+
+    <!-- Invoices -->
+    <section id="invoices" class="view">
+      <div class="welcome">
+        <div><h1>Invoices</h1><p>Your permanent daily ledger of credit sales.</p></div>
+        <div class="actions">
+          <button class="btn" onclick="showView('invoiceform')">＋ Add invoice</button>
+          <button class="btn primary" onclick="showView('bank')">⇧ Import records</button>
+        </div>
+      </div>
+      <div class="grid stats">
+        <div class="card stat" style="--tint:#e8efff"><div class="label">Total invoices</div><div class="value">1,284</div><div class="trend">All time</div><div class="stat-icon">▤</div></div>
+        <div class="card stat" style="--tint:#ffeaec"><div class="label">Unpaid</div><div class="value">216</div><div class="trend" style="color:#c75b67">Open bills</div><div class="stat-icon">!</div></div>
+        <div class="card stat" style="--tint:#fff1da"><div class="label">Partially paid</div><div class="value">148</div><div class="trend" style="color:#b37a21">Split/partial</div><div class="stat-icon">◐</div></div>
+        <div class="card stat" style="--tint:#e3f8f0"><div class="label">Paid</div><div class="value">920</div><div class="trend">Settled</div><div class="stat-icon">✓</div></div>
+      </div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Invoice register</h3>
+          <div class="filters">
+            <input class="field" placeholder="Search invoice / retailer" oninput="filterTable(this, 'invoiceTable')">
+            <select class="field" onchange="filterByStatusText(this.value, 'invoiceTable')">
+              <option value="">All statuses</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="partially paid">Partially paid</option>
+              <option value="paid">Paid</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="invoiceTable">
+            <thead><tr><th>Invoice #</th><th>Retailer</th><th>Issued date</th><th>Invoice amount</th><th>Allocated</th><th>Outstanding</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>INV-1098</td><td>Ali Traders</td><td>07 Dec 2026</td><td>Rs. 85,000</td><td>Rs. 0</td><td class="amount">Rs. 85,000</td><td><span class="pill dangerpill">Unpaid</span></td></tr>
+              <tr><td>INV-1097</td><td>Malik Karyana</td><td>06 Dec 2026</td><td>Rs. 62,500</td><td>Rs. 25,000</td><td class="amount">Rs. 37,500</td><td><span class="pill warning">Partially paid</span></td></tr>
+              <tr><td>INV-1096</td><td>New Star Store</td><td>05 Dec 2026</td><td>Rs. 44,000</td><td>Rs. 44,000</td><td class="amount">Rs. 0</td><td><span class="pill success">Paid</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Create Invoice -->
+    <section id="invoiceform" class="view">
+      <div class="welcome"><div><h1>Create invoice</h1><p>Record a new credit sale in your permanent ledger.</p></div></div>
+      <div class="card" style="max-width:850px">
+        <div class="notice">Invoice status and outstanding balance are computed from active allocations. Duplicate invoice numbers are skipped during imports.</div>
+        <div class="formgrid">
+          <div class="formgroup"><label>Retailer *</label><select class="field"><option>Select retailer</option><option>Ali Traders · AT-045</option><option>Malik Karyana · MK-021</option><option>New Star Store · NS-018</option></select></div>
+          <div class="formgroup"><label>Invoice number</label><input class="field" value="INV-1100"></div>
+          <div class="formgroup"><label>Invoice amount (PKR) *</label><input class="field" placeholder="0.00" type="number"></div>
+          <div class="formgroup"><label>Issue date *</label><input class="field" type="date" value="2026-12-07"></div>
+          <div class="formgroup full"><div class="notice warn">Credit limit check: if current applied outstanding + this invoice exceeds the retailer's limit, show a warning before saving. Owner may still proceed. Pending/unallocated payments do not reduce applied outstanding.</div></div>
+        </div>
+        <div class="formactions">
+          <button class="btn ghost" onclick="showView('invoices')">Cancel</button>
+          <button class="btn primary" onclick="toast('Invoice form preview — connect create-invoice API.')">Save invoice</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Payments -->
+    <section id="payments" class="view">
+      <div class="welcome">
+        <div><h1>Payments</h1><p>Review bank transfers, cash and cheque receipts.</p></div>
+        <button class="btn primary" onclick="openModal('Record manual payment','payment')">＋ Record payment</button>
+      </div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Received payments</h3>
+          <div class="filters">
+            <input class="field" placeholder="Search transaction" oninput="filterTable(this, 'paymentTable')">
+            <select class="field" onchange="filterByStatusText(this.value, 'paymentTable')">
+              <option value="">All methods</option>
+              <option value="bank transfer">Bank transfer</option>
+              <option value="cash">Cash</option>
+              <option value="cheque">Cheque</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="paymentTable">
+            <thead><tr><th>Transaction ID</th><th>Received</th><th>Sender name</th><th>Narration</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>TXN-908721</td><td>07 Dec 2026</td><td>ALI TRD PVT</td><td>AT-045 payment</td><td class="amount">Rs. 120,000</td><td>Bank transfer</td><td><span class="pill success">Allocated</span></td></tr>
+              <tr><td>TXN-908699</td><td>06 Dec 2026</td><td>MALIK STORE</td><td>Invoice payment</td><td class="amount">Rs. 25,000</td><td>Bank transfer</td><td><span class="pill warning">Partial</span></td></tr>
+              <tr><td>TXN-908612</td><td>06 Dec 2026</td><td>UNKNOWN SENDER</td><td>Online transfer</td><td class="amount">Rs. 58,000</td><td>Bank transfer</td><td><span class="pill neutral">Unallocated</span></td></tr>
+              <tr><td>CSH-00128</td><td>05 Dec 2026</td><td>Hassan General Store</td><td>Cash received</td><td class="amount">Rs. 15,000</td><td>Cash</td><td><span class="pill success">Allocated</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bank Statement Upload -->
+    <section id="bank" class="view">
+      <div class="welcome"><div><h1>Bank statement upload</h1><p>Import periodic CSV or Excel statements into your permanent payment ledger.</p></div></div>
+      <div class="card" style="max-width:850px">
+        <div class="steps"><div class="step active">01 · Upload file</div><div class="step">02 · Map columns</div><div class="step">03 · Validate</div><div class="step">04 · Import</div></div>
+        <div class="dropzone" onclick="document.getElementById('bankFile').click()">
+          <div style="font-size:30px">⇧</div>
+          <strong>Drop your bank statement here</strong>
+          <span class="small">CSV or Excel · Select a file to preview import</span>
+          <input id="bankFile" type="file" accept=".csv,.xls,.xlsx" hidden onchange="document.getElementById('fileName').textContent=this.files[0]?.name||''">
+        </div>
+        <p id="fileName" class="muted small" style="margin-top:8px"></p>
+        <div class="formgrid" style="margin-top:14px">
+          <div class="formgroup"><label>Bank / account label</label><input class="field" placeholder="e.g. HBL Business Account"></div>
+          <div class="formgroup"><label>Statement date range</label><input class="field" placeholder="01 Dec – 07 Dec 2026"></div>
+        </div>
+        <div class="notice" style="margin-top:14px">Column matching is flexible: transaction reference, amount, date, sender name and narration can appear in different column orders and formats. Duplicate transaction_reference values will be skipped.</div>
+        <div class="formactions"><button class="btn primary" onclick="toast('Upload preview validated — ready for backend API.')">Validate &amp; preview import →</button></div>
+      </div>
+    </section>
+
+    <!-- Reconciliation -->
+    <section id="reconciliation" class="view">
+      <div class="welcome">
+        <div><h1>Reconciliation engine</h1><p>Two-tier matching. High confidence is applied; uncertain payments are held, never guessed.</p></div>
+        <button class="btn primary" onclick="runDemoReconciliation()">⟲ Run reconciliation</button>
+      </div>
+      <div class="grid three">
+        <div class="card"><div class="label muted">Tier 1 · Deterministic</div><h2>Reference · Exact · Split</h2><p class="muted small">Reference-code match, unique exact outstanding amount, then identified retailer split/batched payments.</p><span class="pill success">Auto-apply</span></div>
+        <div class="card"><div class="label muted">Tier 2 · Weighted score</div><h2>50% · 40% · 10%</h2><p class="muted small">Name similarity + amount fit + date proximity. Score ≥85% auto-applied.</p><span class="pill info">Confidence scoring</span></div>
+        <div class="card"><div class="label muted">Safe hold rules</div><h2>60% – 84%</h2><p class="muted small">Held for retailer confirmation. Below 60% remains unallocated and is retried later.</p><span class="pill warning">Never force a match</span></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="cardhead"><h3>Latest reconciliation run</h3><span class="pill success" id="reconRunBadge">Completed · Demo</span></div>
+        <div class="grid stats">
+          <div><div class="label muted">Transactions scanned</div><h2>42</h2></div>
+          <div><div class="label muted">Auto-allocated</div><h2>27</h2></div>
+          <div><div class="label muted">Pending confirmation</div><h2>08</h2></div>
+          <div><div class="label muted">Unallocated</div><h2>07</h2></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Payment</th><th>Candidate</th><th>Confidence</th><th>Reasoning</th><th>Decision</th></tr></thead>
+            <tbody>
+              <tr><td>TXN-908721</td><td>Ali Traders</td><td>100%</td><td>Reference code AT-045 found</td><td><span class="pill success">Applied · Tier 1</span></td></tr>
+              <tr><td>TXN-908699</td><td>Malik Karyana</td><td>88%</td><td>Strong name + exact outstanding fit</td><td><span class="pill success">Applied · Tier 2</span></td></tr>
+              <tr><td>TXN-908612</td><td>New Star Store</td><td>72%</td><td>74% name · 70% amount · 70% date</td><td><span class="pill warning">Held</span></td></tr>
+              <tr><td>TXN-908577</td><td>Unknown</td><td>41%</td><td>No reliable candidate</td><td><span class="pill neutral">Unallocated</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pending Confirmations -->
+    <section id="pending" class="view">
+      <div class="welcome"><div><h1>Pending confirmation</h1><p>Held payments with a suspected retailer. No invoice balances are changed until validated.</p></div></div>
+      <div class="notice warn">Blind challenge: the retailer sees no amount, date, bank or other retailer details. They must enter the transaction ID from their own bank receipt.</div>
+      <div class="card tablecard">
+        <div class="tabletop"><h3>Confirmation queue · 8 open</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Payment</th><th>Candidate retailer</th><th>Confidence</th><th>Reasoning</th><th>Request status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>TXN-908612 · Rs. 58,000</td><td>New Star Store</td><td>72%</td><td>Name 74% · amount 70%</td><td><span class="pill warning">Open · 2 days left</span></td><td><button class="iconbtn" onclick="toast('Secure challenge link copied (demo).')">Copy link</button></td></tr>
+              <tr><td>TXN-908501 · Rs. 34,500</td><td>Malik Karyana</td><td>66%</td><td>Similar sender alias</td><td><span class="pill info">Not sent</span></td><td><button class="iconbtn" onclick="toast('Challenge draft created.')">Prepare</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unallocated Cash -->
+    <section id="unallocated" class="view">
+      <div class="welcome">
+        <div><h1>Unallocated cash</h1><p>Received payments whose source is not reliably identified yet.</p></div>
+        <button class="btn" onclick="showView('reconciliation')">Re-score pool</button>
+      </div>
+      <div class="notice">Unallocated payments remain visible as received cash but do not reduce invoice balances, trigger reminders or affect credit-limit actions. The system retries them after new invoices, aliases or reconciliation runs.</div>
+      <div class="card tablecard">
+        <div class="tabletop"><h3>Unallocated pool · Rs. 184,500</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Transaction ID</th><th>Date</th><th>Sender</th><th>Amount</th><th>Best hint</th><th>Score</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>TXN-908577</td><td>06 Dec 2026</td><td>H.A. ENTERPRISE</td><td>Rs. 58,000</td><td>Unknown</td><td>41%</td><td><button class="iconbtn" onclick="openModal('Manually assign payment','assign')">Assign</button></td></tr>
+              <tr><td>TXN-908488</td><td>05 Dec 2026</td><td>ONLINE TRANSFER</td><td>Rs. 76,500</td><td>Ali Traders</td><td>48%</td><td><button class="iconbtn" onclick="openModal('Manually assign payment','assign')">Assign</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Disputes -->
+    <section id="disputes" class="view">
+      <div class="welcome"><div><h1>Disputed payments</h1><p>Only conflicting claims require owner review and manual assignment.</p></div></div>
+      <div class="notice warn">When two retailers claim the same payment, apply nothing. Resolve the claim before creating any allocation.</div>
+      <div class="card tablecard">
+        <div class="tabletop"><h3>Open disputes · 2</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Payment</th><th>Amount</th><th>Claimants</th><th>Received claims</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>TXN-907811</td><td>Rs. 42,000</td><td>Ali Traders / Bilal &amp; Co.</td><td>2</td><td><span class="pill dangerpill">Disputed</span></td><td><button class="btn sm" onclick="openModal('Resolve dispute','assign')">Resolve</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Allocation Audit -->
+    <section id="allocations" class="view">
+      <div class="welcome"><div><h1>Allocation audit trail</h1><p>Every match is traceable, explainable and reversible. History is never deleted.</p></div></div>
+      <div class="card tablecard">
+        <div class="tabletop"><h3>Payment-to-invoice allocations</h3><input class="field" placeholder="Search allocation" oninput="filterTable(this, 'allocTable')"></div>
+        <div class="table-wrap">
+          <table id="allocTable">
+            <thead><tr><th>Allocation</th><th>Payment</th><th>Invoice</th><th>Allocated</th><th>Match type</th><th>Confidence &amp; reasoning</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>AL-5008</td><td>TXN-908721</td><td>INV-1092</td><td>Rs. 75,000</td><td>Reference code</td><td>100% · AT-045 in narration</td><td><button class="iconbtn" onclick="confirmReverse('AL-5008')">Reverse</button></td></tr>
+              <tr><td>AL-5009</td><td>TXN-908721</td><td>INV-1089</td><td>Rs. 45,000</td><td>Split</td><td>100% · Oldest-first allocation</td><td><button class="iconbtn" onclick="confirmReverse('AL-5009')">Reverse</button></td></tr>
+              <tr><td>AL-5007</td><td>TXN-908699</td><td>INV-1097</td><td>Rs. 25,000</td><td>Weighted score</td><td>88% · Strong name + exact amount</td><td><button class="iconbtn" onclick="confirmReverse('AL-5007')">Reverse</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Learned Aliases -->
+    <section id="aliases" class="view">
+      <div class="welcome"><div><h1>Learned sender aliases</h1><p>Trusted sender names improve matching for future payments.</p></div></div>
+      <div class="notice">Aliases are learned only from reference-code matches, retailer-confirmed IDs, or exact amount plus a good name match. Reversing the originating allocation removes its alias.</div>
+      <div class="card tablecard">
+        <div class="tabletop"><h3>Trusted aliases</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bank sender name</th><th>Retailer</th><th>Learned from</th><th>Created</th><th>Origin allocation</th></tr></thead>
+            <tbody>
+              <tr><td>ALI TRD PVT LTD</td><td>Ali Traders · AT-045</td><td>Reference code</td><td>01 Dec 2026</td><td>AL-4988</td></tr>
+              <tr><td>MALIK KARYANA</td><td>Malik Karyana · MK-021</td><td>Retailer-confirmed</td><td>29 Nov 2026</td><td>AL-4921</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Credit Limits -->
+    <section id="credit" class="view">
+      <div class="welcome"><div><h1>Credit limits</h1><p>Protect exposure using applied outstanding balances only.</p></div></div>
+      <div class="card tablecard">
+        <div class="tabletop"><h3>Credit utilization</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Retailer</th><th>Credit limit</th><th>Applied outstanding</th><th>Utilization</th><th>Pending hints</th><th>State</th></tr></thead>
+            <tbody>
+              <tr><td>Ali Traders</td><td>Rs. 200,000</td><td>Rs. 182,000</td><td><div class="track"><div class="fill" style="width:91%;background:#e5a34b"></div></div>91%</td><td>Rs. 25,000 possible</td><td><span class="pill warning">Near limit</span></td></tr>
+              <tr><td>Malik Karyana</td><td>Rs. 150,000</td><td>Rs. 124,500</td><td><div class="track"><div class="fill" style="width:83%"></div></div>83%</td><td>None</td><td><span class="pill warning">Near limit</span></td></tr>
+              <tr><td>Hassan General Store</td><td>Rs. 100,000</td><td>Rs. 32,000</td><td><div class="track"><div class="fill" style="width:32%"></div></div>32%</td><td>None</td><td><span class="pill success">Healthy</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Risk -->
+    <section id="risk" class="view">
+      <div class="welcome"><div><h1>Retailer risk intelligence</h1><p>Explainable scores based on late payments, partial payments and average overdue days.</p></div></div>
+      <div class="card tablecard">
+        <div class="tabletop"><h3>Risk ranking · Highest first</h3><span class="muted small">Rules-based 0–100 score</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Retailer</th><th>Late invoice %</th><th>Partial payment %</th><th>Avg. overdue days</th><th>Risk score</th><th>Level</th></tr></thead>
+            <tbody>
+              <tr><td>Ali Traders</td><td>82%</td><td>61%</td><td>38 days</td><td><b>86</b></td><td><span class="pill dangerpill">High</span></td></tr>
+              <tr><td>Malik Karyana</td><td>75%</td><td>54%</td><td>31 days</td><td><b>79</b></td><td><span class="pill dangerpill">High</span></td></tr>
+              <tr><td>New Star Store</td><td>58%</td><td>42%</td><td>22 days</td><td><b>64</b></td><td><span class="pill warning">Medium</span></td></tr>
+              <tr><td>Hassan General Store</td><td>12%</td><td>8%</td><td>3 days</td><td><b>22</b></td><td><span class="pill success">Low</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aging -->
+    <section id="aging" class="view">
+      <div class="welcome">
+        <div><h1>Outstanding &amp; aging</h1><p>Receivables calculated from invoice amounts less active allocations.</p></div>
+        <button class="btn" onclick="toast('Aging report CSV exported (demo).')">Export report</button>
+      </div>
+      <div class="grid stats">
+        <div class="card"><div class="label muted">Total outstanding</div><div class="value">Rs. 2.48M</div></div>
+        <div class="card"><div class="label muted">0–15 days</div><div class="value">Rs. 845k</div></div>
+        <div class="card"><div class="label muted">15–30 days</div><div class="value">Rs. 590k</div></div>
+        <div class="card"><div class="label muted">60+ days</div><div class="value">Rs. 630k</div></div>
+      </div>
+      <div class="card">
+        <h3>Retailer balances</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Retailer</th><th>Unpaid</th><th>Partially paid</th><th>Total outstanding</th><th>Oldest due</th></tr></thead>
+            <tbody>
+              <tr><td>Ali Traders</td><td>Rs. 120,000</td><td>Rs. 62,000</td><td><b>Rs. 182,000</b></td><td>63 days</td></tr>
+              <tr><td>Malik Karyana</td><td>Rs. 84,500</td><td>Rs. 40,000</td><td><b>Rs. 124,500</b></td><td>47 days</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reminders -->
+    <section id="reminders" class="view">
+      <div class="welcome">
+        <div><h1>Collection reminders</h1><p>Polite, personalized drafts for invoices overdue beyond your threshold.</p></div>
+        <button class="btn primary" onclick="toast('Reminder drafts refreshed in demo.')">✧ Generate drafts</button>
+      </div>
+      <div class="notice warn">Before drafting a firm reminder, LedgerMatch checks for pending or unallocated payments hinted to that retailer. If found, use a softer confirmation message so a retailer who has already paid is not wrongly accused.</div>
+      <div class="card">
+        <div class="cardhead"><h3>Reminder draft · Ali Traders</h3><span class="pill warning">63 days overdue</span></div>
+        <div class="formgroup" style="max-width:240px">
+          <label>Language</label>
+          <select class="field" id="reminderLang" onchange="updateReminderLang()">
+            <option value="Roman Urdu">Roman Urdu</option>
+            <option value="Urdu">Urdu</option>
+            <option value="English">English</option>
+          </select>
+        </div>
+        <textarea class="field" id="reminderText" style="width:100%;margin-top:12px;min-height:110px">Assalam-o-Alaikum Ali Traders, aap ke account mein Rs. 182,000 outstanding hain. Kindly payment status share kar dein. Agar aap ne payment already transfer ki hai, please secure confirmation link par apna bank transaction ID enter kar dein. Shukriya.</textarea>
+        <div class="formactions">
+          <button class="btn" onclick="toast('Reminder copied to clipboard (demo).')">Copy message</button>
+          <button class="btn primary" onclick="toast('WhatsApp link preview — no external message sent in prototype.')">Open WhatsApp</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ask Your Ledger -->
+    <section id="ask" class="view">
+      <div class="welcome"><div><h1>Ask Your Ledger ✧</h1><p>Ask questions in English or Roman Urdu about your business ledger.</p></div><span class="pill info">Read-only assistant</span></div>
+      <div class="card" style="max-width:850px">
+        <div class="notice">AI responses are read-only in LedgerMatch. The assistant queries your business ledger information and never mutates financial records.</div>
+        <div style="background:#f7f9fd;border-radius:14px;padding:16px;margin:14px 0">
+          <b>Ledger Assistant</b>
+          <p class="muted" style="margin:6px 0">Try: “Which retailers owe me the most?” or “Kon se invoices 30 din se zyada overdue hain?”</p>
+          <div class="pill info">Example insight</div>
+          <p style="margin:8px 0 0">Ali Traders has the highest outstanding balance at Rs. 182,000, followed by Malik Karyana at Rs. 124,500.</p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input class="field" style="flex:1" id="askInput" placeholder="Ask your ledger in English or Roman Urdu...">
+          <button class="btn primary" onclick="answerAsk()">Ask →</button>
+        </div>
+        <div id="askAnswer" class="notice hidden" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section id="reports" class="view">
+      <div class="welcome"><div><h1>Reports &amp; analytics</h1><p>Monitor reconciliation quality, receivables and collection performance.</p></div></div>
+      <div class="grid three">
+        <div class="card"><h3>Reconciliation summary</h3><h2>64.3%</h2><p class="muted small">Payments auto-applied in current demo period</p><button class="btn sm" onclick="toast('Reconciliation report preview')">View report</button></div>
+        <div class="card"><h3>Unallocated cash</h3><h2>Rs. 184.5k</h2><p class="muted small">Cash received but not yet applied</p><button class="btn sm" onclick="showView('unallocated')">Review pool</button></div>
+        <div class="card"><h3>Retailer risk</h3><h2>12 high risk</h2><p class="muted small">Ranked using payment history</p><button class="btn sm" onclick="showView('risk')">View ranking</button></div>
+      </div>
+    </section>
+
+    <!-- Business Settings -->
+    <section id="settings" class="view">
+      <div class="welcome"><div><h1>Business settings</h1><p>Configure your business workspace identity and reconciliation defaults.</p></div></div>
+      <div class="card" style="max-width:850px">
+        <h3>Business profile</h3>
+        <div class="formgrid">
+          <div class="formgroup"><label>Business name</label><input class="field" id="setBizName" value="Rehman Distributors"></div>
+          <div class="formgroup"><label>Business phone</label><input class="field" id="setBizPhone" value="+92 300 1234567"></div>
+          <div class="formgroup"><label>City</label><input class="field" id="setBizCity" value="Peshawar"></div>
+          <div class="formgroup"><label>Currency</label><input class="field" value="PKR · Pakistani Rupee" disabled></div>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+        <h3>Matching configuration</h3>
+        <div class="formgrid">
+          <div class="formgroup"><label>Auto-apply confidence threshold</label><input class="field" value="0.85"></div>
+          <div class="formgroup"><label>Pending confirmation threshold</label><input class="field" value="0.60"></div>
+          <div class="formgroup"><label>Exact amount date window (days)</label><input class="field" value="0–30"></div>
+          <div class="formgroup"><label>Overdue reminder threshold (days)</label><input class="field" value="15"></div>
+        </div>
+        <div class="formactions"><button class="btn primary" onclick="saveBusinessSettings()">Save settings</button></div>
+      </div>
+    </section>
+
+    <!-- Owner Profile -->
+    <section id="profile" class="view">
+      <div class="welcome"><div><h1>Owner profile</h1><p>Personal account details and security.</p></div></div>
+      <div class="card" style="max-width:700px">
+        <div class="person" style="margin-bottom:18px">
+          <div class="avatar">AR</div>
+          <div><h3 style="margin:0" id="profOwnerName">Assad Rehman</h3><span class="muted small" id="profOwnerSub">Business owner · Rehman Distributors</span></div>
+        </div>
+        <div class="formgrid">
+          <div class="formgroup"><label>Full name</label><input class="field" id="profNameInput" value="Assad Rehman"></div>
+          <div class="formgroup"><label>Email</label><input class="field" value="assad@rehmandist.pk"></div>
+          <div class="formgroup"><label>Phone</label><input class="field" value="+92 300 1234567"></div>
+          <div class="formgroup"><label>Role</label><input class="field" value="Business owner" disabled></div>
+        </div>
+        <div class="formactions"><button class="btn primary" onclick="saveOwnerProfile()">Save profile</button></div>
+      </div>
+    </section>
+
+    <!-- Retailer Confirmation Preview -->
+    <section id="retailerportal" class="view">
+      <div class="welcome"><div><h1>Retailer confirmation flow</h1><p>Preview of the secure, blind challenge sent to a suspected payer.</p></div></div>
+      <div class="public-shell" style="margin:0">
+        <div class="public-brand"><div class="logo">L</div><div><b>LedgerMatch</b><div class="muted small">SECURE PAYMENT CONFIRMATION</div></div></div>
+        <div class="card">
+          <span class="pill info">Private one-time link</span>
+          <h1 style="margin:10px 0 6px">Confirm a payment</h1>
+          <p class="muted">We received a payment that we could not identify. If this payment was made by you, enter the transaction ID shown on your bank receipt below.</p>
+          <div class="formgroup" style="margin-top:14px"><label>Bank transaction ID</label><input class="field" placeholder="Enter transaction ID"></div>
+          <button class="btn primary" style="width:100%;justify-content:center;margin-top:14px" onclick="toast('Transaction ID validation demo only.')">Submit securely</button>
+          <p class="small muted" style="margin-top:14px">This page never displays payment amount, date, bank, account number, other retailers or ledger balances. Link is single-use, expires after 7 days and locks after 3 invalid attempts.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ==================== SUPER ADMIN PORTAL (COMPLETE SEPARATE SECTION) ==================== -->
+<div id="adminPortal" class="app hidden">
+  <aside class="sidebar admin-side" id="adminSidebar">
+    <div class="brand">
+      <div class="logo admin-logo">SA</div>
+      <div>
+        <strong>LedgerMatch</strong>
+        <small>SUPER ADMIN PORTAL</small>
+      </div>
+    </div>
+    <nav class="nav" id="adminNav">
+      <div class="navlabel">Platform Overview</div>
+      <button class="active" data-admin-view="adminDashboard"><span class="ico">◈</span>Admin Dashboard</button>
+
+      <div class="navlabel">Tenant &amp; Access</div>
+      <button data-admin-view="adminBusinesses"><span class="ico">🏢</span>Business Management</button>
+      <button data-admin-view="adminUsers"><span class="ico">👥</span>User Management</button>
+
+      <div class="navlabel">Commercial &amp; System</div>
+      <button data-admin-view="adminPlans"><span class="ico">💳</span>Plans &amp; Subscriptions</button>
+      <button data-admin-view="adminSettings"><span class="ico">⚙</span>Platform Settings</button>
+      <button data-admin-view="adminAudit"><span class="ico">📜</span>Audit Logs</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div>Super Admin Scope · Platform-Wide</div>
+      <div class="small" style="margin-top:4px;color:#a5b4fc">Isolated from Business Ledgers</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn mobilemenu" onclick="document.getElementById('adminSidebar').classList.toggle('open')">☰</button>
+        <div>
+          <div class="crumb">Super Admin / <span id="adminCrumb">Dashboard</span></div>
+          <h2 id="adminPageTitle">Super Admin Dashboard</h2>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill purplepill">Super Admin Session</span>
+        <input class="search" placeholder="⌕  Filter platform..." oninput="globalAdminSearch(this.value)">
+        <button class="btn danger sm" onclick="logoutToGateway()">Logout</button>
+        <div class="avatar admin-av">SA</div>
+      </div>
+    </header>
+
+    <!-- 1. Super Admin Dashboard -->
+    <section id="adminDashboard" class="view active">
+      <div class="welcome">
+        <div>
+          <h1>Platform Overview 👋</h1>
+          <p>System-wide metrics across registered wholesale businesses, active plans, and reconciliation throughput.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="showAdminView('adminAudit')">View Audit Logs</button>
+          <button class="btn purple" onclick="showAdminView('adminBusinesses')">＋ Manage Businesses</button>
+        </div>
+      </div>
+
+      <div class="grid stats-5">
+        <div class="card stat" style="--tint:#ede9fe"><div class="label">Total businesses</div><div class="value" id="admStatBizTotal">142</div><div class="trend">↑ 18 this quarter</div><div class="stat-icon">🏢</div></div>
+        <div class="card stat" style="--tint:#e3f8f0"><div class="label">Active businesses</div><div class="value" id="admStatBizActive">129</div><div class="trend">90.8% active rate</div><div class="stat-icon">✓</div></div>
+        <div class="card stat" style="--tint:#ffeaec"><div class="label">Suspended</div><div class="value" id="admStatBizSusp">13</div><div class="trend" style="color:#c75b67">Review required</div><div class="stat-icon">⏸</div></div>
+        <div class="card stat" style="--tint:#e8efff"><div class="label">Business users</div><div class="value">318</div><div class="trend">Owners &amp; staff</div><div class="stat-icon">👥</div></div>
+        <div class="card stat" style="--tint:#fff1da"><div class="label">Active plans</div><div class="value">124</div><div class="trend" style="color:#b37a21">5 expiring soon</div><div class="stat-icon">💳</div></div>
+      </div>
+
+      <div class="grid stats">
+        <div class="card stat" style="--tint:#e8efff"><div class="label">Platform retailers</div><div class="value">14,820</div><div class="trend">Across PK wholesale hubs</div><div class="stat-icon">♙</div></div>
+        <div class="card stat" style="--tint:#eef4ff"><div class="label">Total invoices</div><div class="value">96,410</div><div class="trend">↑ 9.2% monthly volume</div><div class="stat-icon">▤</div></div>
+        <div class="card stat" style="--tint:#e3f8f0"><div class="label">Processed payments</div><div class="value">Rs. 48.6M</div><div class="trend">Reconciled &amp; tracked</div><div class="stat-icon">⇄</div></div>
+        <div class="card stat" style="--tint:#ede9fe"><div class="label">Monthly platform activity</div><div class="value">94.4%</div><div class="trend">Auto + confirmed match rate</div><div class="stat-icon">↗</div></div>
+      </div>
+
+      <div class="grid two">
+        <div class="card">
+          <div class="cardhead"><h3>Monthly platform activity</h3><span class="muted small">Jul – Dec 2026 (PKR volume)</span></div>
+          <div class="barlist">
+            <div class="barrow"><span>Jul</span><div class="track"><div class="fill" style="width:48%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 5.8M</b></div>
+            <div class="barrow"><span>Aug</span><div class="track"><div class="fill" style="width:58%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 6.9M</b></div>
+            <div class="barrow"><span>Sep</span><div class="track"><div class="fill" style="width:67%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 7.8M</b></div>
+            <div class="barrow"><span>Oct</span><div class="track"><div class="fill" style="width:76%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 8.7M</b></div>
+            <div class="barrow"><span>Nov</span><div class="track"><div class="fill" style="width:88%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 9.6M</b></div>
+            <div class="barrow"><span>Dec</span><div class="track"><div class="fill" style="width:96%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 10.7M</b></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardhead"><h3>Recent platform events</h3><button class="btn ghost sm" onclick="showAdminView('adminAudit')">Full log</button></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar admin-mini">KW</div><div><b>Khyber Wholesale</b><div class="muted small">Growth Plan renewed · 07 Dec 2026</div></div></div><span class="pill success">Active</span></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar admin-mini">ST</div><div><b>Suleman Trading Co.</b><div class="muted small">Account suspended · Past due</div></div></div><span class="pill dangerpill">Suspended</span></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar admin-mini">DC</div><div><b>Derajat Commodities</b><div class="muted small">New business registered · D.I. Khan</div></div></div><span class="pill info">New</span></div>
+          <div class="riskrow" style="border:0"><div class="person"><div class="miniavatar admin-mini">BT</div><div><b>Bannu Trade House</b><div class="muted small">Upgraded to Enterprise Plan</div></div></div><span class="pill purplepill">Plan ↑</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Business Management -->
+    <section id="adminBusinesses" class="view">
+      <div class="welcome">
+        <div><h1>Business Management</h1><p>Inspect, activate, suspend, and review subscriptions across all registered businesses.</p></div>
+        <button class="btn purple" onclick="openAdminBusinessModal()">＋ Register business account</button>
+      </div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Registered businesses <span class="muted small" id="bizCountLabel"></span></h3>
+          <div class="filters">
+            <input class="field" id="bizSearch" placeholder="Search business or owner..." oninput="renderAdminBusinesses()">
+            <select class="field" id="bizStatusFilter" onchange="renderAdminBusinesses()">
+              <option value="all">All statuses</option>
+              <option value="Active">Active</option>
+              <option value="Suspended">Suspended</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Owner</th>
+                <th>Registered</th>
+                <th>Plan &amp; expiry</th>
+                <th>Activity summary</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminBusinessTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. User Management -->
+    <section id="adminUsers" class="view">
+      <div class="welcome">
+        <div><h1>User Management</h1><p>Manage business owners and staff accounts, roles, permissions, and account status.</p></div>
+      </div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Platform users</h3>
+          <div class="filters">
+            <input class="field" id="userSearch" placeholder="Search user, email or business..." oninput="renderAdminUsers()">
+            <select class="field" id="userRoleFilter" onchange="renderAdminUsers()">
+              <option value="all">All roles</option>
+              <option value="Business Owner">Business Owner</option>
+              <option value="Accounting Staff">Accounting Staff</option>
+            </select>
+            <select class="field" id="userStatusFilter" onchange="renderAdminUsers()">
+              <option value="all">All statuses</option>
+              <option value="Active">Active</option>
+              <option value="Disabled">Disabled</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>User</th><th>Associated business</th><th>Role &amp; permissions</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminUsersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Subscription & Plan Management -->
+    <section id="adminPlans" class="view">
+      <div class="welcome">
+        <div><h1>Plans &amp; Subscriptions</h1><p>Configure pricing, limits, and monitor active vs. expired business subscriptions.</p></div>
+        <button class="btn purple" onclick="openPlanModal()">＋ Create plan</button>
+      </div>
+      <div class="grid three" id="plansGrid" style="margin-bottom:18px"></div>
+
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Business subscriptions</h3>
+          <select class="field" id="subStatusFilter" onchange="renderSubscriptionsTable()">
+            <option value="all">All subscriptions</option>
+            <option value="Active">Active</option>
+            <option value="Expired">Expired</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Business</th><th>Plan</th><th>Billing cycle</th><th>Amount (PKR)</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="subscriptionsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Platform Settings -->
+    <section id="adminSettings" class="view">
+      <div class="welcome"><div><h1>Platform Settings</h1><p>Global application configuration, mail delivery, notifications, and security policies.</p></div></div>
+      <div class="subtabs">
+        <button class="subtab admin-sub active" onclick="switchAdminSettingsTab('general', this)">General</button>
+        <button class="subtab admin-sub" onclick="switchAdminSettingsTab('email', this)">Email / SMTP</button>
+        <button class="subtab admin-sub" onclick="switchAdminSettingsTab('notifications', this)">Notifications</button>
+        <button class="subtab admin-sub" onclick="switchAdminSettingsTab('security', this)">Security</button>
+      </div>
+
+      <div class="card" style="max-width:860px">
+        <div id="admTabGeneral">
+          <h3>General platform configuration</h3>
+          <div class="formgrid">
+            <div class="formgroup"><label>Platform name</label><input class="field" value="LedgerMatch"></div>
+            <div class="formgroup"><label>Default currency</label><input class="field" value="PKR (Pakistani Rupee)" disabled></div>
+            <div class="formgroup"><label>Default trial days</label><input class="field" type="number" value="14"></div>
+            <div class="formgroup"><label>Global bank statement max size (MB)</label><input class="field" type="number" value="15"></div>
+          </div>
+        </div>
+
+        <div id="admTabEmail" class="hidden">
+          <h3>Email &amp; notification gateway (UI Config)</h3>
+          <div class="formgrid">
+            <div class="formgroup"><label>SMTP Host</label><input class="field" value="smtp.ledgermatch.pk"></div>
+            <div class="formgroup"><label>SMTP Port</label><input class="field" type="number" value="587"></div>
+            <div class="formgroup"><label>Sender Email</label><input class="field" value="noreply@ledgermatch.pk"></div>
+            <div class="formgroup"><label>Encryption</label><select class="field"><option>TLS</option><option>SSL</option></select></div>
+          </div>
+        </div>
+
+        <div id="admTabNotifications" class="hidden">
+          <h3>Platform alert defaults</h3>
+          <div class="switch-row"><div><b>New business signup alerts</b><div class="muted small">Notify Super Admin when a distributor registers</div></div><input type="checkbox" checked></div>
+          <div class="switch-row"><div><b>Subscription expiry warnings</b><div class="muted small">Alert 7 days before plan renewal</div></div><input type="checkbox" checked></div>
+          <div class="switch-row"><div><b>High dispute rate flag</b><div class="muted small">Highlight workspaces with elevated claim disputes</div></div><input type="checkbox" checked></div>
+        </div>
+
+        <div id="admTabSecurity" class="hidden">
+          <h3>Platform security policies</h3>
+          <div class="switch-row"><div><b>Enforce Super Admin 2FA / OTP</b><div class="muted small">Require verification code on admin sign-in</div></div><input type="checkbox" checked></div>
+          <div class="switch-row"><div><b>Strict tenant data isolation</b><div class="muted small">Scope business queries exclusively to owner's tenant ID</div></div><input type="checkbox" checked></div>
+          <div class="formgroup" style="margin-top:12px;max-width:260px"><label>Session idle timeout (minutes)</label><input class="field" type="number" value="30"></div>
+        </div>
+
+        <div class="formactions">
+          <button class="btn purple" onclick="saveAdminPlatformSettings()">Save platform settings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Audit Logs -->
+    <section id="adminAudit" class="view">
+      <div class="welcome"><div><h1>Platform Audit Logs</h1><p>Track administrative actions, status changes, and plan updates across the platform.</p></div></div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Administrative activity log</h3>
+          <div class="filters">
+            <input class="field" id="auditSearch" placeholder="Search user or action..." oninput="renderAuditLogs()">
+            <select class="field" id="auditCategoryFilter" onchange="renderAuditLogs()">
+              <option value="all">All modules</option>
+              <option value="Business Management">Business Management</option>
+              <option value="User Management">User Management</option>
+              <option value="Plans & Subscriptions">Plans &amp; Subscriptions</option>
+              <option value="Platform Settings">Platform Settings</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Actor</th><th>Module</th><th>Action</th><th>Date</th><th>Time</th></tr></thead>
+            <tbody id="auditLogsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ==================== SHARED MODAL & TOAST ==================== -->
+<div id="modal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="cardhead">
+      <h3 id="modalTitle">Modal</h3>
+      <button type="button" class="btn ghost sm" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+    <div class="formactions" id="modalFooter">
+      <button type="button" class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn primary" id="modalSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================== STATE & SAMPLE DATA ==================== */
+const state = {
+  sessionRole: null, // 'business' | 'superadmin' | null
+  businessOwner: {
+    name: "Assad Rehman",
+    businessName: "Rehman Distributors",
+    city: "Peshawar",
+    phone: "+92 300 1234567",
+    email: "assad@rehmandist.pk"
+  },
+  businesses: [
+    { id: "BIZ-101", name: "Rehman Distributors", owner: "Assad Rehman", email: "assad@rehmandist.pk", phone: "+92 300 1234567", city: "Peshawar", regDate: "12 Jan 2026", plan: "Growth Distributor", expiry: "12 Jan 2027", subStatus: "Active", amount: 18500, cycle: "Monthly", status: "Active", retailers: 128, invoices: 1284, payments: "Rs. 846,200" },
+    { id: "BIZ-102", name: "Khyber Wholesale & Co.", owner: "Tariq Mehmood", email: "tariq@khyberws.pk", phone: "+92 333 5829104", city: "Peshawar", regDate: "04 Feb 2026", plan: "Enterprise Wholesale", expiry: "04 Feb 2027", subStatus: "Active", amount: 42000, cycle: "Monthly", status: "Active", retailers: 245, invoices: 3420, payments: "Rs. 4,920,000" },
+    { id: "BIZ-103", name: "Derajat FMCG Supply", owner: "Waqar Ahmad", email: "waqar@derajatfmcg.pk", phone: "+92 312 9044112", city: "D.I. Khan", regDate: "19 Mar 2026", plan: "Growth Distributor", expiry: "19 Mar 2027", subStatus: "Active", amount: 18500, cycle: "Monthly", status: "Active", retailers: 94, invoices: 1105, payments: "Rs. 1,640,000" },
+    { id: "BIZ-104", name: "Bannu Trade Linkers", owner: "Sajid Afridi", email: "sajid@bannutrade.pk", phone: "+92 345 7119083", city: "Bannu", regDate: "28 Apr 2026", plan: "Starter Wholesale", expiry: "15 Nov 2026", subStatus: "Expired", amount: 8500, cycle: "Monthly", status: "Active", retailers: 61, invoices: 540, payments: "Rs. 710,000" },
+    { id: "BIZ-105", name: "Suleman Trading Co.", owner: "Kamran Suleman", email: "kamran@sulemantrade.pk", phone: "+92 301 6645201", city: "Peshawar", regDate: "10 Jun 2026", plan: "Growth Distributor", expiry: "01 Nov 2026", subStatus: "Expired", amount: 18500, cycle: "Monthly", status: "Suspended", retailers: 77, invoices: 690, payments: "Rs. 530,000" }
+  ],
+  users: [
+    { id: "USR-1", name: "Assad Rehman", email: "assad@rehmandist.pk", business: "Rehman Distributors", role: "Business Owner", permissions: "Full Ledger, Reconciliation, Settings", joined: "12 Jan 2026", status: "Active" },
+    { id: "USR-2", name: "Bilal Shah", email: "bilal.acc@rehmandist.pk", business: "Rehman Distributors", role: "Accounting Staff", permissions: "Invoices, Payments, Reconciliation", joined: "02 Feb 2026", status: "Active" },
+    { id: "USR-3", name: "Tariq Mehmood", email: "tariq@khyberws.pk", business: "Khyber Wholesale & Co.", role: "Business Owner", permissions: "Full Ledger, Reconciliation, Settings", joined: "04 Feb 2026", status: "Active" },
+    { id: "USR-4", name: "Waqar Ahmad", email: "waqar@derajatfmcg.pk", business: "Derajat FMCG Supply", role: "Business Owner", permissions: "Full Ledger, Reconciliation, Settings", joined: "19 Mar 2026", status: "Active" },
+    { id: "USR-5", name: "Kamran Suleman", email: "kamran@sulemantrade.pk", business: "Suleman Trading Co.", role: "Business Owner", permissions: "Limited (Account Suspended)", joined: "10 Jun 2026", status: "Disabled" }
+  ],
+  plans: [
+    { id: "PLN-1", name: "Starter Wholesale", pricePKR: 8500, billing: "Monthly", maxRetailers: 100, maxBankUploads: 25, features: "Tier-1 & Tier-2 matching, Aging & Credit limits" },
+    { id: "PLN-2", name: "Growth Distributor", pricePKR: 18500, billing: "Monthly", maxRetailers: 300, maxBankUploads: 100, features: "Alias learning, Retailer self-confirmation, Reminders" },
+    { id: "PLN-3", name: "Enterprise Wholesale", pricePKR: 42000, billing: "Monthly", maxRetailers: 1500, maxBankUploads: 500, features: "Multi-staff access, Ask Your Ledger, Priority exports" }
+  ],
+  auditLogs: [
+    { actor: "Super Admin (SA-01)", module: "Plans & Subscriptions", action: "Verified Growth Distributor plan quota (300 retailers)", date: "07 Dec 2026", time: "10:15 AM" },
+    { actor: "Super Admin (SA-01)", module: "Business Management", action: "Suspended Suleman Trading Co. due to overdue billing", date: "06 Dec 2026", time: "04:40 PM" },
+    { actor: "Super Admin (SA-01)", module: "User Management", action: "Enabled accounting staff seat for Rehman Distributors", date: "05 Dec 2026", time: "11:05 AM" },
+    { actor: "Super Admin (SA-01)", module: "Platform Settings", action: "Updated default bank statement upload limit to 15 MB", date: "03 Dec 2026", time: "02:20 PM" }
+  ]
+};
+
+const ownerTitles = {
+  dashboard:"Dashboard", retailers:"Retailers", invoices:"Invoices", invoiceform:"Create invoice",
+  payments:"Payments", bank:"Bank statement upload", reconciliation:"Reconciliation",
+  pending:"Pending confirmation", unallocated:"Unallocated cash", disputes:"Disputes",
+  allocations:"Allocation audit", aliases:"Learned aliases", credit:"Credit limits",
+  risk:"Retailer risk", aging:"Outstanding & aging", reminders:"Collection reminders",
+  ask:"Ask Your Ledger", reports:"Reports & analytics", settings:"Business settings",
+  profile:"Owner profile", retailerportal:"Retailer confirmation"
+};
+
+const adminTitles = {
+  adminDashboard:"Super Admin Dashboard",
+  adminBusinesses:"Business Management",
+  adminUsers:"User Management",
+  adminPlans:"Plans & Subscriptions",
+  adminSettings:"Platform Settings",
+  adminAudit:"Audit Logs"
+};
+
+/* ==================== AUTH & ROLE SWITCHING ==================== */
+function authMode(mode) {
+  ["login", "adminLogin", "register", "forgot"].forEach(m => {
+    document.getElementById(m + "Box").classList.toggle("hidden", m !== mode);
+  });
+  const hero = document.getElementById("authHero");
+  const title = document.getElementById("heroTitle");
+  const desc = document.getElementById("heroDesc");
+  if (mode === "adminLogin") {
+    hero.classList.add("admin-hero");
+    title.innerHTML = 'Platform oversight.<br><span style="color:#a5b4fc">Clean tenant governance.</span>';
+    desc.textContent = "Super Admin portal for managing registered businesses, subscriptions, user access, and platform audit logs—separate from individual business ledgers.";
+  } else {
+    hero.classList.remove("admin-hero");
+    title.innerHTML = 'Know what’s paid.<br><span style="color:#65d5dc">Own what’s outstanding.</span>';
+    desc.textContent = "Invoice and payment reconciliation built for wholesalers and distributors. Keep your business ledger clear with automated matching, credit risk visibility, or switch to Super Admin to oversee platform tenants.";
+  }
+}
+
+function loginDemoBusiness() {
+  state.sessionRole = "business";
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("adminPortal").classList.add("hidden");
+  document.getElementById("workspace").classList.remove("hidden");
+  syncBusinessBranding();
+  showView("dashboard");
+  toast("Signed in as Demo Business User (Rehman Distributors).");
+}
+
+function handleOwnerLogin(e) {
+  e.preventDefault();
+  const u = document.getElementById("loginUser").value.trim();
+  if (!u) return toast("Please enter an email or username.");
+  loginDemoBusiness();
+}
+
+function loginDemoSuperAdmin() {
+  state.sessionRole = "superadmin";
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("workspace").classList.add("hidden");
+  document.getElementById("adminPortal").classList.remove("hidden");
+  renderAllAdminViews();
+  showAdminView("adminDashboard");
+  logAudit("Super Admin (Demo)", "User Management", "Signed into Super Admin Portal");
+  toast("Signed in to Super Admin Portal.");
+}
+
+function handleSuperAdminLogin(e) {
+  e.preventDefault();
+  const otp = document.getElementById("adminOtp").value.trim();
+  if (otp.length < 4) return toast("Enter a valid 4–6 digit verification code.");
+  loginDemoSuperAdmin();
+}
+
+function handleRegisterBusiness(e) {
+  e.preventDefault();
+  const owner = document.getElementById("regOwner").value.trim();
+  const biz = document.getElementById("regBiz").value.trim();
+  const city = document.getElementById("regCity").value;
+  const phone = document.getElementById("regPhone").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const p1 = document.getElementById("regPass").value;
+  const p2 = document.getElementById("regPass2").value;
+  if (p1 !== p2) return toast("Passwords do not match.");
+
+  state.businessOwner = { name: owner, businessName: biz, city, phone, email };
+  state.businesses.unshift({
+    id: "BIZ-" + (106 + state.businesses.length),
+    name: biz, owner, email, phone, city,
+    regDate: "07 Dec 2026", plan: "Starter Wholesale", expiry: "07 Jan 2027",
+    subStatus: "Active", amount: 8500, cycle: "Monthly", status: "Active",
+    retailers: 0, invoices: 0, payments: "Rs. 0"
+  });
+  logAudit("Self-Registration", "Business Management", `Registered new business workspace: ${biz} (${city})`);
+  loginDemoBusiness();
+  toast(`Workspace created for ${biz}.`);
+}
+
+function handleForgotPassword(e) {
+  e.preventDefault();
+  const em = document.getElementById("forgotEmail").value.trim();
+  toast(`Password reset instructions simulated for ${em}.`);
+  authMode("login");
+}
+
+function logoutToGateway() {
+  state.sessionRole = null;
+  document.getElementById("workspace").classList.add("hidden");
+  document.getElementById("adminPortal").classList.add("hidden");
+  document.getElementById("auth").classList.remove("hidden");
+  authMode("login");
+  toast("Logged out to login options.");
+}
+
+/* ==================== BUSINESS VIEW & HELPERS ==================== */
+function syncBusinessBranding() {
+  const { name, businessName } = state.businessOwner;
+  const initials = name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase() || "AR";
+  document.getElementById("dashGreeting").textContent = `Good morning, ${name.split(" ")[0]} 👋`;
+  document.getElementById("tenantPill").textContent = businessName;
+  document.getElementById("sideTenantInfo").textContent = `Tenant: ${businessName} · Isolated Ledger`;
+  document.getElementById("ownerAvatar").textContent = initials;
+  document.getElementById("setBizName").value = businessName;
+  document.getElementById("setBizCity").value = state.businessOwner.city;
+  document.getElementById("profOwnerName").textContent = name;
+  document.getElementById("profOwnerSub").textContent = `Business owner · ${businessName}`;
+  document.getElementById("profNameInput").value = name;
+}
+
+function showView(id) {
+  if (!ownerTitles[id]) return;
+  document.querySelectorAll("#workspace .view").forEach(v => v.classList.toggle("active", v.id === id));
+  document.querySelectorAll("#ownerNav button").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+  document.getElementById("pageTitle").textContent = ownerTitles[id];
+  document.getElementById("crumb").textContent = ownerTitles[id];
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll("#ownerNav button").forEach(b => {
+  b.addEventListener("click", () => showView(b.dataset.view));
+});
+
+function runDemoReconciliation() {
+  toast("Reconciliation simulated: 27 auto-allocated, 8 pending confirmation, 7 unallocated.");
+  if (document.getElementById("reconRunBadge")) {
+    document.getElementById("reconRunBadge").textContent = "Completed · Just now";
+  }
+}
+
+function confirmReverse(allocCode) {
+  openModal("Reverse allocation?", "", `
+    <p class="muted">Reversing <b>${allocCode}</b> will restore the invoice's unpaid/partial balance and remove any sender alias learned solely from this match. Allocation history is preserved.</p>
+  `, `<button class="btn ghost" onclick="closeModal()">Keep</button><button class="btn danger" onclick="toast('Allocation ${allocCode} reversal simulated.');closeModal()">Confirm reverse</button>`);
+}
+
+function updateReminderLang() {
+  const lang = document.getElementById("reminderLang").value;
+  const ta = document.getElementById("reminderText");
+  if (lang === "Urdu") {
+    ta.value = "السلام علیکم Ali Traders، آپ کے کھاتے میں Rs. 182,000 واجب الادا ہیں۔ اگر آپ نے رقم منتقل کر دی ہے تو براہ کرم تصدیقی لنک پر ٹرانزیکشن آئی ڈی درج کریں۔ شکریہ۔";
+  } else if (lang === "English") {
+    ta.value = "Hello Ali Traders, your account currently has an outstanding balance of Rs. 182,000. If you have already transferred payment, please enter your bank transaction ID via the secure confirmation link. Thank you.";
+  } else {
+    ta.value = "Assalam-o-Alaikum Ali Traders, aap ke account mein Rs. 182,000 outstanding hain. Kindly payment status share kar dein. Agar aap ne payment already transfer ki hai, please secure confirmation link par apna bank transaction ID enter kar dein. Shukriya.";
+  }
+}
+
+function answerAsk() {
+  const q = document.getElementById("askInput").value.trim();
+  const a = document.getElementById("askAnswer");
+  if (!q) {
+    a.textContent = "Please enter a question about your invoices, payments, or retailers.";
+    a.classList.remove("hidden");
+    return;
+  }
+  a.textContent = `Read-only summary for "${q}": Ali Traders has Rs. 182,000 outstanding (oldest due 63 days), Malik Karyana has Rs. 124,500, and unallocated cash stands at Rs. 184,500. (Simulated prototype response)`;
+  a.classList.remove("hidden");
+}
+
+function saveBusinessSettings() {
+  state.businessOwner.businessName = document.getElementById("setBizName").value.trim() || state.businessOwner.businessName;
+  state.businessOwner.city = document.getElementById("setBizCity").value.trim() || state.businessOwner.city;
+  syncBusinessBranding();
+  toast("Business settings updated in prototype state.");
+}
+
+function saveOwnerProfile() {
+  const n = document.getElementById("profNameInput").value.trim();
+  if (n) state.businessOwner.name = n;
+  syncBusinessBranding();
+  toast("Owner profile updated in prototype state.");
+}
+
+function filterTable(input, tableId) {
+  const q = input.value.toLowerCase();
+  document.querySelectorAll(`#${tableId} tbody tr`).forEach(tr => {
+    tr.style.display = tr.innerText.toLowerCase().includes(q) ? "" : "none";
+  });
+}
+
+function filterRetailerRisk(level) {
+  document.querySelectorAll("#retailerTable tbody tr").forEach(tr => {
+    tr.style.display = (level === "all" || tr.dataset.risk === level) ? "" : "none";
+  });
+}
+
+function filterByStatusText(val, tableId) {
+  const q = val.toLowerCase();
+  document.querySelectorAll(`#${tableId} tbody tr`).forEach(tr => {
+    tr.style.display = (!q || tr.innerText.toLowerCase().includes(q)) ? "" : "none";
+  });
+}
+
+function globalSearch(q) {
+  if (!q) return;
+  const btn = [...document.querySelectorAll("#ownerNav button")].find(b => b.innerText.toLowerCase().includes(q.toLowerCase()));
+  if (btn) showView(btn.dataset.view);
+}
+
+/* ==================== SUPER ADMIN PORTAL LOGIC ==================== */
+function showAdminView(id) {
+  if (!adminTitles[id]) return;
+  document.querySelectorAll("#adminPortal .view").forEach(v => v.classList.toggle("active", v.id === id));
+  document.querySelectorAll("#adminNav button").forEach(b => b.classList.toggle("active", b.dataset.adminView === id));
+  document.getElementById("adminPageTitle").textContent = adminTitles[id];
+  document.getElementById("adminCrumb").textContent = adminTitles[id].replace("Super Admin ", "");
+  document.getElementById("adminSidebar").classList.remove("open");
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll("#adminNav button").forEach(b => {
+  b.addEventListener("click", () => showAdminView(b.dataset.adminView));
+});
+
+function logAudit(actor, module, action) {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  state.auditLogs.unshift({ actor, module, action, date: "07 Dec 2026", time: timeStr });
+  renderAuditLogs();
+}
+
+function renderAllAdminViews() {
+  renderAdminBusinesses();
+  renderAdminUsers();
+  renderPlansAndSubscriptions();
+  renderAuditLogs();
+}
+
+function renderAdminBusinesses() {
+  const q = (document.getElementById("bizSearch")?.value || "").toLowerCase();
+  const st = document.getElementById("bizStatusFilter")?.value || "all";
+  const tbody = document.getElementById("adminBusinessTbody");
+  if (!tbody) return;
+
+  const filtered = state.businesses.filter(b => {
+    const matchText = !q || `${b.name} ${b.owner} ${b.city} ${b.email}`.toLowerCase().includes(q);
+    const matchStatus = st === "all" || b.status === st;
+    return matchText && matchStatus;
+  });
+
+  document.getElementById("bizCountLabel").textContent = `· Showing ${filtered.length} of ${state.businesses.length}`;
+
+  tbody.innerHTML = filtered.map(b => {
+    const pillCls = b.status === "Active" ? "success" : b.status === "Suspended" ? "dangerpill" : "neutral";
+    const toggleLabel = b.status === "Active" ? "Suspend" : "Activate";
+    return `
+      <tr>
+        <td><b>${b.name}</b><div class="muted small">${b.id} · ${b.city}</div></td>
+        <td><b>${b.owner}</b><div class="muted small">${b.phone}</div></td>
+        <td>${b.regDate}</td>
+        <td><b>${b.plan}</b><div class="muted small">Exp: ${b.expiry} · <span class="pill ${b.subStatus === "Active" ? "success" : "warning"}" style="padding:2px 6px">${b.subStatus}</span></div></td>
+        <td><span class="small">${b.retailers} retailers · ${b.invoices} inv<br><b>${b.payments}</b></span></td>
+        <td><span class="pill ${pillCls}">${b.status}</span></td>
+        <td>
+          <div class="actions">
+            <button class="iconbtn" onclick="viewBusinessDetail('${b.id}')">Details</button>
+            <button class="iconbtn" onclick="toggleBusinessStatus('${b.id}')">${toggleLabel}</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">No matching businesses found.</td></tr>`;
+}
+
+function viewBusinessDetail(id) {
+  const b = state.businesses.find(x => x.id === id);
+  if (!b) return;
+  openModal(`Business Details · ${b.name}`, "", `
+    <div class="metricline"><span>Business ID</span><b>${b.id}</b></div>
+    <div class="metricline"><span>Owner Name</span><b>${b.owner} (${b.email})</b></div>
+    <div class="metricline"><span>Phone &amp; City</span><b>${b.phone} · ${b.city}</b></div>
+    <div class="metricline"><span>Registration Date</span><b>${b.regDate}</b></div>
+    <div class="metricline"><span>Subscription Plan</span><b>${b.plan} (${b.subStatus} until ${b.expiry})</b></div>
+    <div class="metricline"><span>Ledger Footprint</span><b>${b.retailers} Retailers · ${b.invoices} Invoices · ${b.payments}</b></div>
+  `, `<button class="btn primary sm" onclick="closeModal()">Close</button>`);
+}
+
+function toggleBusinessStatus(id) {
+  const b = state.businesses.find(x => x.id === id);
+  if (!b) return;
+  b.status = b.status === "Active" ? "Suspended" : "Active";
+  logAudit("Super Admin", "Business Management", `Changed ${b.name} status to ${b.status}`);
+  renderAdminBusinesses();
+  toast(`${b.name} is now ${b.status}.`);
+}
+
+function openAdminBusinessModal() {
+  openModal("Register new business account", `
+    <div class="formgrid">
+      <div class="formgroup"><label>Business Name *</label><input class="field" id="nbName" placeholder="e.g. Swat Wholesale Traders"></div>
+      <div class="formgroup"><label>Owner Name *</label><input class="field" id="nbOwner" placeholder="e.g. Usman Ghani"></div>
+      <div class="formgroup"><label>Email *</label><input class="field" id="nbEmail" placeholder="usman@swatws.pk"></div>
+      <div class="formgroup"><label>Phone *</label><input class="field" id="nbPhone" placeholder="+92 3XX XXXXXXX"></div>
+      <div class="formgroup"><label>City</label><select class="field" id="nbCity"><option>Peshawar</option><option>D.I. Khan</option><option>Bannu</option></select></div>
+      <div class="formgroup"><label>Plan</label><select class="field" id="nbPlan">${state.plans.map(p => `<option>${p.name}</option>`).join("")}</select></div>
+    </div>
+  `, "", `<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn purple" onclick="saveNewAdminBusiness()">Create Account</button>`);
+}
+
+function saveNewAdminBusiness() {
+  const name = document.getElementById("nbName").value.trim();
+  const owner = document.getElementById("nbOwner").value.trim();
+  if (!name || !owner) return toast("Business name and owner name are required.");
+  const plan = document.getElementById("nbPlan").value;
+  state.businesses.unshift({
+    id: "BIZ-" + (106 + state.businesses.length),
+    name,
+    owner,
+    email: document.getElementById("nbEmail").value.trim() || "owner@business.pk",
+    phone: document.getElementById("nbPhone").value.trim() || "+92 300 0000000",
+    city: document.getElementById("nbCity").value,
+    regDate: "07 Dec 2026",
+    plan,
+    expiry: "07 Jan 2027",
+    subStatus: "Active",
+    amount: 18500,
+    cycle: "Monthly",
+    status: "Active",
+    retailers: 0,
+    invoices: 0,
+    payments: "Rs. 0"
+  });
+  logAudit("Super Admin", "Business Management", `Created business account ${name} on ${plan}`);
+  renderAdminBusinesses();
+  closeModal();
+  toast(`Registered ${name}.`);
+}
+
+function renderAdminUsers() {
+  const q = (document.getElementById("userSearch")?.value || "").toLowerCase();
+  const role = document.getElementById("userRoleFilter")?.value || "all";
+  const st = document.getElementById("userStatusFilter")?.value || "all";
+  const tbody = document.getElementById("adminUsersTbody");
+  if (!tbody) return;
+
+  const list = state.users.filter(u => {
+    const okQ = !q || `${u.name} ${u.email} ${u.business}`.toLowerCase().includes(q);
+    const okR = role === "all" || u.role === role;
+    const okS = st === "all" || u.status === st;
+    return okQ && okR && okS;
+  });
+
+  tbody.innerHTML = list.map(u => `
+    <tr>
+      <td><b>${u.name}</b><div class="muted small">${u.email}</div></td>
+      <td>${u.business}</td>
+      <td><span class="pill info">${u.role}</span><div class="muted small" style="margin-top:3px">${u.permissions}</div></td>
+      <td>${u.joined}</td>
+      <td><span class="pill ${u.status === "Active" ? "success" : "dangerpill"}">${u.status}</span></td>
+      <td>
+        <div class="actions">
+          <button class="iconbtn" onclick="cycleUserRole('${u.id}')">Role</button>
+          <button class="iconbtn" onclick="toggleUserStatus('${u.id}')">${u.status === "Active" ? "Disable" : "Activate"}</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function cycleUserRole(id) {
+  const u = state.users.find(x => x.id === id);
+  if (!u) return;
+  u.role = u.role === "Business Owner" ? "Accounting Staff" : "Business Owner";
+  logAudit("Super Admin", "User Management", `Updated role for ${u.name} to ${u.role}`);
+  renderAdminUsers();
+  toast(`Role updated for ${u.name}.`);
+}
+
+function toggleUserStatus(id) {
+  const u = state.users.find(x => x.id === id);
+  if (!u) return;
+  u.status = u.status === "Active" ? "Disabled" : "Active";
+  logAudit("Super Admin", "User Management", `Set user ${u.name} status to ${u.status}`);
+  renderAdminUsers();
+  toast(`${u.name} is now ${u.status}.`);
+}
+
+function renderPlansAndSubscriptions() {
+  const grid = document.getElementById("plansGrid");
+  if (grid) {
+    grid.innerHTML = state.plans.map(p => `
+      <div class="card">
+        <div class="cardhead"><h3>${p.name}</h3><span class="pill purplepill">${p.billing}</span></div>
+        <h2>Rs. ${p.pricePKR.toLocaleString("en-US")} <span class="muted small">/ mo</span></h2>
+        <p class="muted small" style="margin:8px 0">${p.features}</p>
+        <div class="metricline"><span>Max Retailers</span><b>${p.maxRetailers}</b></div>
+        <div class="metricline"><span>Bank Statement Imports</span><b>${p.maxBankUploads} / mo</b></div>
+        <div class="formactions" style="margin-top:12px">
+          <button class="btn sm" onclick="editPlanPrice('${p.id}')">Edit pricing &amp; limits</button>
+        </div>
+      </div>
+    `).join("");
+  }
+  renderSubscriptionsTable();
+}
+
+function renderSubscriptionsTable() {
+  const f = document.getElementById("subStatusFilter")?.value || "all";
+  const tbody = document.getElementById("subscriptionsTbody");
+  if (!tbody) return;
+  const rows = state.businesses.filter(b => f === "all" || b.subStatus === f);
+  tbody.innerHTML = rows.map(b => `
+    <tr>
+      <td><b>${b.name}</b></td>
+      <td>${b.plan}</td>
+      <td>${b.cycle}</td>
+      <td class="amount">Rs. ${b.amount.toLocaleString("en-US")}</td>
+      <td>${b.expiry}</td>
+      <td><span class="pill ${b.subStatus === "Active" ? "success" : "warning"}">${b.subStatus}</span></td>
+      <td><button class="iconbtn" onclick="toggleSubscriptionStatus('${b.id}')">${b.subStatus === "Active" ? "Mark Expired" : "Renew Active"}</button></td>
+    </tr>
+  `).join("");
+}
+
+function toggleSubscriptionStatus(id) {
+  const b = state.businesses.find(x => x.id === id);
+  if (!b) return;
+  b.subStatus = b.subStatus === "Active" ? "Expired" : "Active";
+  logAudit("Super Admin", "Plans & Subscriptions", `Updated ${b.name} subscription to ${b.subStatus}`);
+  renderSubscriptionsTable();
+  toast(`${b.name} subscription marked ${b.subStatus}.`);
+}
+
+function editPlanPrice(planId) {
+  const p = state.plans.find(x => x.id === planId);
+  if (!p) return;
+  openModal(`Edit Plan · ${p.name}`, `
+    <div class="formgrid">
+      <div class="formgroup"><label>Monthly Price (PKR)</label><input class="field" type="number" id="epPrice" value="${p.pricePKR}"></div>
+      <div class="formgroup"><label>Max Retailers</label><input class="field" type="number" id="epRet" value="${p.maxRetailers}"></div>
+      <div class="formgroup full"><label>Plan Summary</label><input class="field" id="epFeat" value="${p.features}"></div>
+    </div>
+  `, "", `<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn purple" onclick="savePlanEdit('${p.id}')">Save Plan</button>`);
+}
+
+function savePlanEdit(planId) {
+  const p = state.plans.find(x => x.id === planId);
+  if (!p) return;
+  p.pricePKR = Number(document.getElementById("epPrice").value) || p.pricePKR;
+  p.maxRetailers = Number(document.getElementById("epRet").value) || p.maxRetailers;
+  p.features = document.getElementById("epFeat").value.trim() || p.features;
+  logAudit("Super Admin", "Plans & Subscriptions", `Updated ${p.name} pricing to Rs. ${p.pricePKR.toLocaleString("en-US")}`);
+  renderPlansAndSubscriptions();
+  closeModal();
+  toast(`Updated ${p.name}.`);
+}
+
+function openPlanModal() {
+  openModal("Create new subscription plan", `
+    <div class="formgrid">
+      <div class="formgroup"><label>Plan Name *</label><input class="field" id="npName" placeholder="e.g. Regional Hub Pro"></div>
+      <div class="formgroup"><label>Price (PKR / mo) *</label><input class="field" type="number" id="npPrice" value="28000"></div>
+      <div class="formgroup"><label>Max Retailers</label><input class="field" type="number" id="npRet" value="600"></div>
+      <div class="formgroup"><label>Bank Uploads / mo</label><input class="field" type="number" id="npUp" value="250"></div>
+      <div class="formgroup full"><label>Included Capabilities</label><input class="field" id="npFeat" value="Multi-branch matching, Reminders & Audit exports"></div>
+    </div>
+  `, "", `<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn purple" onclick="saveNewPlan()">Create Plan</button>`);
+}
+
+function saveNewPlan() {
+  const name = document.getElementById("npName").value.trim();
+  if (!name) return toast("Plan name is required.");
+  state.plans.push({
+    id: "PLN-" + (state.plans.length + 1),
+    name,
+    pricePKR: Number(document.getElementById("npPrice").value) || 15000,
+    billing: "Monthly",
+    maxRetailers: Number(document.getElementById("npRet").value) || 200,
+    maxBankUploads: Number(document.getElementById("npUp").value) || 100,
+    features: document.getElementById("npFeat").value.trim() || "Standard reconciliation suite"
+  });
+  logAudit("Super Admin", "Plans & Subscriptions", `Created new plan: ${name}`);
+  renderPlansAndSubscriptions();
+  closeModal();
+  toast(`Created plan "${name}".`);
+}
+
+function switchAdminSettingsTab(tabKey, btnEl) {
+  ["general", "email", "notifications", "security"].forEach(k => {
+    const cap = k[0].toUpperCase() + k.slice(1);
+    document.getElementById("admTab" + cap).classList.toggle("hidden", k !== tabKey);
+  });
+  document.querySelectorAll("#adminSettings .subtab").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+}
+
+function saveAdminPlatformSettings() {
+  logAudit("Super Admin", "Platform Settings", "Saved platform-wide configuration settings");
+  toast("Platform settings saved in prototype state.");
+}
+
+function renderAuditLogs() {
+  const q = (document.getElementById("auditSearch")?.value || "").toLowerCase();
+  const cat = document.getElementById("auditCategoryFilter")?.value || "all";
+  const tbody = document.getElementById("auditLogsTbody");
+  if (!tbody) return;
+
+  const list = state.auditLogs.filter(l => {
+    const okQ = !q || `${l.actor} ${l.action} ${l.module}`.toLowerCase().includes(q);
+    const okC = cat === "all" || l.module === cat;
+    return okQ && okC;
+  });
+
+  tbody.innerHTML = list.map(l => `
+    <tr>
+      <td><b>${l.actor}</b></td>
+      <td><span class="pill purplepill">${l.module}</span></td>
+      <td>${l.action}</td>
+      <td>${l.date}</td>
+      <td class="muted small">${l.time}</td>
+    </tr>
+  `).join("");
+}
+
+function globalAdminSearch(q) {
+  if (!q) return;
+  const btn = [...document.querySelectorAll("#adminNav button")].find(b => b.innerText.toLowerCase().includes(q.toLowerCase()));
+  if (btn) showAdminView(btn.dataset.adminView);
+}
+
+/* ==================== MODAL & TOAST ==================== */
+function openModal(title, typeOrHtml, customBodyHtml = "", customFooterHtml = "") {
+  document.getElementById("modalTitle").textContent = title;
+  const body = document.getElementById("modalBody");
+  const footer = document.getElementById("modalFooter");
+
+  if (customBodyHtml) {
+    body.innerHTML = customBodyHtml;
+  } else {
+    const fields = typeOrHtml === "retailer"
+      ? ["Retailer / shop name", "Phone number", "Credit limit (PKR)", "Known alternate sender names"]
+      : typeOrHtml === "payment"
+      ? ["Transaction reference / ID", "Amount (PKR)", "Date received", "Sender name", "Method (Bank Transfer / Cash / Cheque)", "Narration"]
+      : ["Payment transaction ID", "Retailer to assign", "Invoice(s) to allocate", "Allocation amount"];
+    body.innerHTML = '<div class="formgrid">' + fields.map((f, i) =>
+      `<div class="formgroup ${i === fields.length - 1 ? "full" : ""}"><label>${f}</label><input class="field" placeholder="${f}"></div>`
+    ).join("") + "</div>";
+  }
+
+  footer.innerHTML = customFooterHtml || `
+    <button type="button" class="btn ghost" onclick="closeModal()">Cancel</button>
+    <button type="button" class="btn primary" onclick="toast('Record saved in prototype preview.');closeModal()">Save record</button>
+  `;
+
+  document.getElementById("modal").classList.remove("hidden");
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.add("hidden");
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = "none"; }, 3000);
+}
+</script>
+</body>
+</html>

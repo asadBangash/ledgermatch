@@ -1,0 +1,39 @@
+<section id="invoices" class="view active">
+<div class="welcome">
+        <div><h1>Invoices</h1><p>Your permanent daily ledger of credit sales.</p></div>
+        <div class="actions">
+          <button class="btn" onclick="showView('invoiceform')">＋ Add invoice</button>
+          <button class="btn primary" onclick="showView('bank')">⇧ Import records</button>
+        </div>
+      </div>
+      <div class="grid stats">
+        <div class="card stat" style="--tint:#e8efff"><div class="label">Total invoices</div><div class="value">1,284</div><div class="trend">All time</div><div class="stat-icon">▤</div></div>
+        <div class="card stat" style="--tint:#ffeaec"><div class="label">Unpaid</div><div class="value">216</div><div class="trend" style="color:#c75b67">Open bills</div><div class="stat-icon">!</div></div>
+        <div class="card stat" style="--tint:#fff1da"><div class="label">Partially paid</div><div class="value">148</div><div class="trend" style="color:#b37a21">Split/partial</div><div class="stat-icon">◐</div></div>
+        <div class="card stat" style="--tint:#e3f8f0"><div class="label">Paid</div><div class="value">920</div><div class="trend">Settled</div><div class="stat-icon">✓</div></div>
+      </div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Invoice register</h3>
+          <div class="filters">
+            <input class="field" placeholder="Search invoice / retailer" oninput="filterTable(this, 'invoiceTable')">
+            <select class="field" onchange="filterByStatusText(this.value, 'invoiceTable')">
+              <option value="">All statuses</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="partially paid">Partially paid</option>
+              <option value="paid">Paid</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="invoiceTable">
+            <thead><tr><th>Invoice #</th><th>Retailer</th><th>Issued date</th><th>Invoice amount</th><th>Allocated</th><th>Outstanding</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>INV-1098</td><td>Ali Traders</td><td>07 Dec 2026</td><td>Rs. 85,000</td><td>Rs. 0</td><td class="amount">Rs. 85,000</td><td><span class="pill dangerpill">Unpaid</span></td></tr>
+              <tr><td>INV-1097</td><td>Malik Karyana</td><td>06 Dec 2026</td><td>Rs. 62,500</td><td>Rs. 25,000</td><td class="amount">Rs. 37,500</td><td><span class="pill warning">Partially paid</span></td></tr>
+              <tr><td>INV-1096</td><td>New Star Store</td><td>05 Dec 2026</td><td>Rs. 44,000</td><td>Rs. 44,000</td><td class="amount">Rs. 0</td><td><span class="pill success">Paid</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+</section>

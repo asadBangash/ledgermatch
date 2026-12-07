@@ -1,0 +1,76 @@
+<section id="dashboard" class="view active">
+<div class="welcome">
+        <div>
+          <h1 id="dashGreeting">Good morning, Assad 👋</h1>
+          <p id="dashSubtitle">Here’s your receivables overview for today — scoped strictly to your business ledger.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="runDemoReconciliation()">⟲ Run reconciliation</button>
+          <button class="btn primary" onclick="showView('invoiceform')">＋ Create invoice</button>
+        </div>
+      </div>
+
+      <div class="grid stats">
+        <div class="card stat" style="--tint:#e8efff">
+          <div class="label">Total outstanding</div>
+          <div class="value" id="kpiOutstanding">Rs. 2,485,600</div>
+          <div class="trend">↓ 4.8% vs last month</div>
+          <div class="stat-icon">↗</div>
+        </div>
+        <div class="card stat" style="--tint:#fff1da">
+          <div class="label">Unallocated cash</div>
+          <div class="value" id="kpiUnallocated">Rs. 184,500</div>
+          <div class="trend" style="color:#b37a21">Needs identification</div>
+          <div class="stat-icon">◌</div>
+        </div>
+        <div class="card stat" style="--tint:#e3f8f0">
+          <div class="label">Payments received</div>
+          <div class="value" id="kpiReceived">Rs. 846,200</div>
+          <div class="trend">↑ 12.4% this month</div>
+          <div class="stat-icon">⇄</div>
+        </div>
+        <div class="card stat" style="--tint:#ffeaec">
+          <div class="label">Pending confirmation</div>
+          <div class="value" id="kpiPending">08</div>
+          <div class="trend" style="color:#c75b67">3 need follow-up</div>
+          <div class="stat-icon">◷</div>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="card">
+          <div class="cardhead"><h3>Receivables aging</h3><span class="muted small">Based on applied allocations</span></div>
+          <div class="barlist">
+            <div class="barrow"><span>0–15 days</span><div class="track"><div class="fill" style="width:76%"></div></div><b>Rs. 845k</b></div>
+            <div class="barrow"><span>15–30 days</span><div class="track"><div class="fill" style="width:53%;background:linear-gradient(90deg,#e9b14d,#f2ce7b)"></div></div><b>Rs. 590k</b></div>
+            <div class="barrow"><span>30–60 days</span><div class="track"><div class="fill" style="width:38%;background:linear-gradient(90deg,#e98a58,#f3b17d)"></div></div><b>Rs. 420k</b></div>
+            <div class="barrow"><span>60+ days</span><div class="track"><div class="fill" style="width:57%;background:linear-gradient(90deg,#d85c6d,#ee9299)"></div></div><b>Rs. 630k</b></div>
+          </div>
+          <div class="notice" style="margin:16px 0 0">Aging excludes pending, unallocated and disputed payments until they are validly allocated.</div>
+        </div>
+
+        <div class="card">
+          <div class="cardhead"><h3>Highest-risk retailers</h3><button class="btn ghost sm" onclick="showView('risk')">View all</button></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar">AT</div><div><b>Ali Traders</b><div class="muted small">Rs. 182,000 outstanding</div></div></div><span class="pill dangerpill">High · 86</span></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar">MK</div><div><b>Malik Karyana</b><div class="muted small">Rs. 124,500 outstanding</div></div></div><span class="pill dangerpill">High · 79</span></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar">NS</div><div><b>New Star Store</b><div class="muted small">Rs. 96,000 outstanding</div></div></div><span class="pill warning">Medium · 64</span></div>
+          <div class="riskrow" style="border:0"><div class="person"><div class="miniavatar">BK</div><div><b>Bilal &amp; Co.</b><div class="muted small">Rs. 75,000 outstanding</div></div></div><span class="pill warning">Medium · 58</span></div>
+        </div>
+      </div>
+
+      <div class="grid two" style="margin-top:16px">
+        <div class="card">
+          <div class="cardhead"><h3>Pending actions</h3><button class="btn ghost sm" onclick="showView('pending')">Review queue</button></div>
+          <div class="metricline"><span>Payments awaiting retailer confirmation</span><b>08</b></div>
+          <div class="metricline"><span>Disputed payment claims</span><b style="color:var(--red)">02</b></div>
+          <div class="metricline"><span>Unallocated transactions</span><b>14</b></div>
+          <div class="metricline"><span>Overdue reminder drafts</span><b>11</b></div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><h3>Recent ledger activity</h3><span class="muted small">Today</span></div>
+          <div class="riskrow"><span>Payment PMT-2041 matched to 2 invoices</span><span class="pill success">Auto</span></div>
+          <div class="riskrow"><span>Invoice INV-1098 created</span><span class="muted small">10:42 AM</span></div>
+          <div class="riskrow" style="border:0"><span>Bank statement imported</span><span class="muted small">09:18 AM</span></div>
+        </div>
+      </div>
+</section>

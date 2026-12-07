@@ -1,0 +1,272 @@
+<!-- ==================== SUPER ADMIN PORTAL (COMPLETE SEPARATE SECTION) ==================== -->
+<div id="adminPortal" class="app hidden">
+  <aside class="sidebar admin-side" id="adminSidebar">
+    <div class="brand">
+      <div class="logo admin-logo">SA</div>
+      <div>
+        <strong>LedgerMatch</strong>
+        <small>SUPER ADMIN PORTAL</small>
+      </div>
+    </div>
+    <nav class="nav" id="adminNav">
+      <div class="navlabel">Platform Overview</div>
+      <button class="active" data-admin-view="adminDashboard"><span class="ico">◈</span>Admin Dashboard</button>
+
+      <div class="navlabel">Tenant &amp; Access</div>
+      <button data-admin-view="adminBusinesses"><span class="ico">🏢</span>Business Management</button>
+      <button data-admin-view="adminUsers"><span class="ico">👥</span>User Management</button>
+
+      <div class="navlabel">Commercial &amp; System</div>
+      <button data-admin-view="adminPlans"><span class="ico">💳</span>Plans &amp; Subscriptions</button>
+      <button data-admin-view="adminSettings"><span class="ico">⚙</span>Platform Settings</button>
+      <button data-admin-view="adminAudit"><span class="ico">📜</span>Audit Logs</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div>Super Admin Scope · Platform-Wide</div>
+      <div class="small" style="margin-top:4px;color:#a5b4fc">Isolated from Business Ledgers</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn mobilemenu" onclick="document.getElementById('adminSidebar').classList.toggle('open')">☰</button>
+        <div>
+          <div class="crumb">Super Admin / <span id="adminCrumb">Dashboard</span></div>
+          <h2 id="adminPageTitle">Super Admin Dashboard</h2>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill purplepill">Super Admin Session</span>
+        <input class="search" placeholder="⌕  Filter platform..." oninput="globalAdminSearch(this.value)">
+        <button class="btn danger sm" onclick="logoutToGateway()">Logout</button>
+        <div class="avatar admin-av">SA</div>
+      </div>
+    </header>
+
+    <!-- 1. Super Admin Dashboard -->
+    <section id="adminDashboard" class="view active">
+      <div class="welcome">
+        <div>
+          <h1>Platform Overview 👋</h1>
+          <p>System-wide metrics across registered wholesale businesses, active plans, and reconciliation throughput.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="showAdminView('adminAudit')">View Audit Logs</button>
+          <button class="btn purple" onclick="showAdminView('adminBusinesses')">＋ Manage Businesses</button>
+        </div>
+      </div>
+
+      <div class="grid stats-5">
+        <div class="card stat" style="--tint:#ede9fe"><div class="label">Total businesses</div><div class="value" id="admStatBizTotal">142</div><div class="trend">↑ 18 this quarter</div><div class="stat-icon">🏢</div></div>
+        <div class="card stat" style="--tint:#e3f8f0"><div class="label">Active businesses</div><div class="value" id="admStatBizActive">129</div><div class="trend">90.8% active rate</div><div class="stat-icon">✓</div></div>
+        <div class="card stat" style="--tint:#ffeaec"><div class="label">Suspended</div><div class="value" id="admStatBizSusp">13</div><div class="trend" style="color:#c75b67">Review required</div><div class="stat-icon">⏸</div></div>
+        <div class="card stat" style="--tint:#e8efff"><div class="label">Business users</div><div class="value">318</div><div class="trend">Owners &amp; staff</div><div class="stat-icon">👥</div></div>
+        <div class="card stat" style="--tint:#fff1da"><div class="label">Active plans</div><div class="value">124</div><div class="trend" style="color:#b37a21">5 expiring soon</div><div class="stat-icon">💳</div></div>
+      </div>
+
+      <div class="grid stats">
+        <div class="card stat" style="--tint:#e8efff"><div class="label">Platform retailers</div><div class="value">14,820</div><div class="trend">Across PK wholesale hubs</div><div class="stat-icon">♙</div></div>
+        <div class="card stat" style="--tint:#eef4ff"><div class="label">Total invoices</div><div class="value">96,410</div><div class="trend">↑ 9.2% monthly volume</div><div class="stat-icon">▤</div></div>
+        <div class="card stat" style="--tint:#e3f8f0"><div class="label">Processed payments</div><div class="value">Rs. 48.6M</div><div class="trend">Reconciled &amp; tracked</div><div class="stat-icon">⇄</div></div>
+        <div class="card stat" style="--tint:#ede9fe"><div class="label">Monthly platform activity</div><div class="value">94.4%</div><div class="trend">Auto + confirmed match rate</div><div class="stat-icon">↗</div></div>
+      </div>
+
+      <div class="grid two">
+        <div class="card">
+          <div class="cardhead"><h3>Monthly platform activity</h3><span class="muted small">Jul – Dec 2026 (PKR volume)</span></div>
+          <div class="barlist">
+            <div class="barrow"><span>Jul</span><div class="track"><div class="fill" style="width:48%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 5.8M</b></div>
+            <div class="barrow"><span>Aug</span><div class="track"><div class="fill" style="width:58%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 6.9M</b></div>
+            <div class="barrow"><span>Sep</span><div class="track"><div class="fill" style="width:67%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 7.8M</b></div>
+            <div class="barrow"><span>Oct</span><div class="track"><div class="fill" style="width:76%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 8.7M</b></div>
+            <div class="barrow"><span>Nov</span><div class="track"><div class="fill" style="width:88%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 9.6M</b></div>
+            <div class="barrow"><span>Dec</span><div class="track"><div class="fill" style="width:96%;background:linear-gradient(90deg,#6d5dfc,#38bdf8)"></div></div><b>Rs. 10.7M</b></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardhead"><h3>Recent platform events</h3><button class="btn ghost sm" onclick="showAdminView('adminAudit')">Full log</button></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar admin-mini">KW</div><div><b>Khyber Wholesale</b><div class="muted small">Growth Plan renewed · 07 Dec 2026</div></div></div><span class="pill success">Active</span></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar admin-mini">ST</div><div><b>Suleman Trading Co.</b><div class="muted small">Account suspended · Past due</div></div></div><span class="pill dangerpill">Suspended</span></div>
+          <div class="riskrow"><div class="person"><div class="miniavatar admin-mini">DC</div><div><b>Derajat Commodities</b><div class="muted small">New business registered · D.I. Khan</div></div></div><span class="pill info">New</span></div>
+          <div class="riskrow" style="border:0"><div class="person"><div class="miniavatar admin-mini">BT</div><div><b>Bannu Trade House</b><div class="muted small">Upgraded to Enterprise Plan</div></div></div><span class="pill purplepill">Plan ↑</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Business Management -->
+    <section id="adminBusinesses" class="view">
+      <div class="welcome">
+        <div><h1>Business Management</h1><p>Inspect, activate, suspend, and review subscriptions across all registered businesses.</p></div>
+        <button class="btn purple" onclick="openAdminBusinessModal()">＋ Register business account</button>
+      </div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Registered businesses <span class="muted small" id="bizCountLabel"></span></h3>
+          <div class="filters">
+            <input class="field" id="bizSearch" placeholder="Search business or owner..." oninput="renderAdminBusinesses()">
+            <select class="field" id="bizStatusFilter" onchange="renderAdminBusinesses()">
+              <option value="all">All statuses</option>
+              <option value="Active">Active</option>
+              <option value="Suspended">Suspended</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Owner</th>
+                <th>Registered</th>
+                <th>Plan &amp; expiry</th>
+                <th>Activity summary</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminBusinessTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. User Management -->
+    <section id="adminUsers" class="view">
+      <div class="welcome">
+        <div><h1>User Management</h1><p>Manage business owners and staff accounts, roles, permissions, and account status.</p></div>
+      </div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Platform users</h3>
+          <div class="filters">
+            <input class="field" id="userSearch" placeholder="Search user, email or business..." oninput="renderAdminUsers()">
+            <select class="field" id="userRoleFilter" onchange="renderAdminUsers()">
+              <option value="all">All roles</option>
+              <option value="Business Owner">Business Owner</option>
+              <option value="Accounting Staff">Accounting Staff</option>
+            </select>
+            <select class="field" id="userStatusFilter" onchange="renderAdminUsers()">
+              <option value="all">All statuses</option>
+              <option value="Active">Active</option>
+              <option value="Disabled">Disabled</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>User</th><th>Associated business</th><th>Role &amp; permissions</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminUsersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Subscription & Plan Management -->
+    <section id="adminPlans" class="view">
+      <div class="welcome">
+        <div><h1>Plans &amp; Subscriptions</h1><p>Configure pricing, limits, and monitor active vs. expired business subscriptions.</p></div>
+        <button class="btn purple" onclick="openPlanModal()">＋ Create plan</button>
+      </div>
+      <div class="grid three" id="plansGrid" style="margin-bottom:18px"></div>
+
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Business subscriptions</h3>
+          <select class="field" id="subStatusFilter" onchange="renderSubscriptionsTable()">
+            <option value="all">All subscriptions</option>
+            <option value="Active">Active</option>
+            <option value="Expired">Expired</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Business</th><th>Plan</th><th>Billing cycle</th><th>Amount (PKR)</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="subscriptionsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Platform Settings -->
+    <section id="adminSettings" class="view">
+      <div class="welcome"><div><h1>Platform Settings</h1><p>Global application configuration, mail delivery, notifications, and security policies.</p></div></div>
+      <div class="subtabs">
+        <button class="subtab admin-sub active" onclick="switchAdminSettingsTab('general', this)">General</button>
+        <button class="subtab admin-sub" onclick="switchAdminSettingsTab('email', this)">Email / SMTP</button>
+        <button class="subtab admin-sub" onclick="switchAdminSettingsTab('notifications', this)">Notifications</button>
+        <button class="subtab admin-sub" onclick="switchAdminSettingsTab('security', this)">Security</button>
+      </div>
+
+      <div class="card" style="max-width:860px">
+        <div id="admTabGeneral">
+          <h3>General platform configuration</h3>
+          <div class="formgrid">
+            <div class="formgroup"><label>Platform name</label><input class="field" value="LedgerMatch"></div>
+            <div class="formgroup"><label>Default currency</label><input class="field" value="PKR (Pakistani Rupee)" disabled></div>
+            <div class="formgroup"><label>Default trial days</label><input class="field" type="number" value="14"></div>
+            <div class="formgroup"><label>Global bank statement max size (MB)</label><input class="field" type="number" value="15"></div>
+          </div>
+        </div>
+
+        <div id="admTabEmail" class="hidden">
+          <h3>Email &amp; notification gateway (UI Config)</h3>
+          <div class="formgrid">
+            <div class="formgroup"><label>SMTP Host</label><input class="field" value="smtp.ledgermatch.pk"></div>
+            <div class="formgroup"><label>SMTP Port</label><input class="field" type="number" value="587"></div>
+            <div class="formgroup"><label>Sender Email</label><input class="field" value="noreply@ledgermatch.pk"></div>
+            <div class="formgroup"><label>Encryption</label><select class="field"><option>TLS</option><option>SSL</option></select></div>
+          </div>
+        </div>
+
+        <div id="admTabNotifications" class="hidden">
+          <h3>Platform alert defaults</h3>
+          <div class="switch-row"><div><b>New business signup alerts</b><div class="muted small">Notify Super Admin when a distributor registers</div></div><input type="checkbox" checked></div>
+          <div class="switch-row"><div><b>Subscription expiry warnings</b><div class="muted small">Alert 7 days before plan renewal</div></div><input type="checkbox" checked></div>
+          <div class="switch-row"><div><b>High dispute rate flag</b><div class="muted small">Highlight workspaces with elevated claim disputes</div></div><input type="checkbox" checked></div>
+        </div>
+
+        <div id="admTabSecurity" class="hidden">
+          <h3>Platform security policies</h3>
+          <div class="switch-row"><div><b>Enforce Super Admin 2FA / OTP</b><div class="muted small">Require verification code on admin sign-in</div></div><input type="checkbox" checked></div>
+          <div class="switch-row"><div><b>Strict tenant data isolation</b><div class="muted small">Scope business queries exclusively to owner's tenant ID</div></div><input type="checkbox" checked></div>
+          <div class="formgroup" style="margin-top:12px;max-width:260px"><label>Session idle timeout (minutes)</label><input class="field" type="number" value="30"></div>
+        </div>
+
+        <div class="formactions">
+          <button class="btn purple" onclick="saveAdminPlatformSettings()">Save platform settings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Audit Logs -->
+    <section id="adminAudit" class="view">
+      <div class="welcome"><div><h1>Platform Audit Logs</h1><p>Track administrative actions, status changes, and plan updates across the platform.</p></div></div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Administrative activity log</h3>
+          <div class="filters">
+            <input class="field" id="auditSearch" placeholder="Search user or action..." oninput="renderAuditLogs()">
+            <select class="field" id="auditCategoryFilter" onchange="renderAuditLogs()">
+              <option value="all">All modules</option>
+              <option value="Business Management">Business Management</option>
+              <option value="User Management">User Management</option>
+              <option value="Plans & Subscriptions">Plans &amp; Subscriptions</option>
+              <option value="Platform Settings">Platform Settings</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Actor</th><th>Module</th><th>Action</th><th>Date</th><th>Time</th></tr></thead>
+            <tbody id="auditLogsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

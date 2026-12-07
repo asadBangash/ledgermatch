@@ -1,0 +1,23 @@
+<section id="reminders" class="view active">
+<div class="welcome">
+        <div><h1>Collection reminders</h1><p>Polite, personalized drafts for invoices overdue beyond your threshold.</p></div>
+        <button class="btn primary" onclick="toast('Reminder drafts refreshed in demo.')">✧ Generate drafts</button>
+      </div>
+      <div class="notice warn">Before drafting a firm reminder, LedgerMatch checks for pending or unallocated payments hinted to that retailer. If found, use a softer confirmation message so a retailer who has already paid is not wrongly accused.</div>
+      <div class="card">
+        <div class="cardhead"><h3>Reminder draft · Ali Traders</h3><span class="pill warning">63 days overdue</span></div>
+        <div class="formgroup" style="max-width:240px">
+          <label>Language</label>
+          <select class="field" id="reminderLang" onchange="updateReminderLang()">
+            <option value="Roman Urdu">Roman Urdu</option>
+            <option value="Urdu">Urdu</option>
+            <option value="English">English</option>
+          </select>
+        </div>
+        <textarea class="field" id="reminderText" style="width:100%;margin-top:12px;min-height:110px">Assalam-o-Alaikum Ali Traders, aap ke account mein Rs. 182,000 outstanding hain. Kindly payment status share kar dein. Agar aap ne payment already transfer ki hai, please secure confirmation link par apna bank transaction ID enter kar dein. Shukriya.</textarea>
+        <div class="formactions">
+          <button class="btn" onclick="toast('Reminder copied to clipboard (demo).')">Copy message</button>
+          <button class="btn primary" onclick="toast('WhatsApp link preview — no external message sent in prototype.')">Open WhatsApp</button>
+        </div>
+      </div>
+</section>

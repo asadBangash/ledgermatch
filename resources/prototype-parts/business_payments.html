@@ -1,0 +1,31 @@
+<section id="payments" class="view active">
+<div class="welcome">
+        <div><h1>Payments</h1><p>Review bank transfers, cash and cheque receipts.</p></div>
+        <button class="btn primary" onclick="openModal('Record manual payment','payment')">＋ Record payment</button>
+      </div>
+      <div class="card tablecard">
+        <div class="tabletop">
+          <h3>Received payments</h3>
+          <div class="filters">
+            <input class="field" placeholder="Search transaction" oninput="filterTable(this, 'paymentTable')">
+            <select class="field" onchange="filterByStatusText(this.value, 'paymentTable')">
+              <option value="">All methods</option>
+              <option value="bank transfer">Bank transfer</option>
+              <option value="cash">Cash</option>
+              <option value="cheque">Cheque</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="paymentTable">
+            <thead><tr><th>Transaction ID</th><th>Received</th><th>Sender name</th><th>Narration</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>TXN-908721</td><td>07 Dec 2026</td><td>ALI TRD PVT</td><td>AT-045 payment</td><td class="amount">Rs. 120,000</td><td>Bank transfer</td><td><span class="pill success">Allocated</span></td></tr>
+              <tr><td>TXN-908699</td><td>06 Dec 2026</td><td>MALIK STORE</td><td>Invoice payment</td><td class="amount">Rs. 25,000</td><td>Bank transfer</td><td><span class="pill warning">Partial</span></td></tr>
+              <tr><td>TXN-908612</td><td>06 Dec 2026</td><td>UNKNOWN SENDER</td><td>Online transfer</td><td class="amount">Rs. 58,000</td><td>Bank transfer</td><td><span class="pill neutral">Unallocated</span></td></tr>
+              <tr><td>CSH-00128</td><td>05 Dec 2026</td><td>Hassan General Store</td><td>Cash received</td><td class="amount">Rs. 15,000</td><td>Cash</td><td><span class="pill success">Allocated</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+</section>

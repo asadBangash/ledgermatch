@@ -1,0 +1,19 @@
+<section id="unallocated" class="view active">
+<div class="welcome">
+        <div><h1>Unallocated cash</h1><p>Received payments whose source is not reliably identified yet.</p></div>
+        <button class="btn" onclick="showView('reconciliation')">Re-score pool</button>
+      </div>
+      <div class="notice">Unallocated payments remain visible as received cash but do not reduce invoice balances, trigger reminders or affect credit-limit actions. The system retries them after new invoices, aliases or reconciliation runs.</div>
+      <div class="card tablecard">
+        <div class="tabletop"><h3>Unallocated pool · Rs. 184,500</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Transaction ID</th><th>Date</th><th>Sender</th><th>Amount</th><th>Best hint</th><th>Score</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>TXN-908577</td><td>06 Dec 2026</td><td>H.A. ENTERPRISE</td><td>Rs. 58,000</td><td>Unknown</td><td>41%</td><td><button class="iconbtn" onclick="openModal('Manually assign payment','assign')">Assign</button></td></tr>
+              <tr><td>TXN-908488</td><td>05 Dec 2026</td><td>ONLINE TRANSFER</td><td>Rs. 76,500</td><td>Ali Traders</td><td>48%</td><td><button class="iconbtn" onclick="openModal('Manually assign payment','assign')">Assign</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+</section>

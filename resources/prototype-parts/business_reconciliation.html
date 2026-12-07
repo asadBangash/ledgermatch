@@ -1,0 +1,31 @@
+<section id="reconciliation" class="view active">
+<div class="welcome">
+        <div><h1>Reconciliation engine</h1><p>Two-tier matching. High confidence is applied; uncertain payments are held, never guessed.</p></div>
+        <button class="btn primary" onclick="runDemoReconciliation()">⟲ Run reconciliation</button>
+      </div>
+      <div class="grid three">
+        <div class="card"><div class="label muted">Tier 1 · Deterministic</div><h2>Reference · Exact · Split</h2><p class="muted small">Reference-code match, unique exact outstanding amount, then identified retailer split/batched payments.</p><span class="pill success">Auto-apply</span></div>
+        <div class="card"><div class="label muted">Tier 2 · Weighted score</div><h2>50% · 40% · 10%</h2><p class="muted small">Name similarity + amount fit + date proximity. Score ≥85% auto-applied.</p><span class="pill info">Confidence scoring</span></div>
+        <div class="card"><div class="label muted">Safe hold rules</div><h2>60% – 84%</h2><p class="muted small">Held for retailer confirmation. Below 60% remains unallocated and is retried later.</p><span class="pill warning">Never force a match</span></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="cardhead"><h3>Latest reconciliation run</h3><span class="pill success" id="reconRunBadge">Completed · Demo</span></div>
+        <div class="grid stats">
+          <div><div class="label muted">Transactions scanned</div><h2>42</h2></div>
+          <div><div class="label muted">Auto-allocated</div><h2>27</h2></div>
+          <div><div class="label muted">Pending confirmation</div><h2>08</h2></div>
+          <div><div class="label muted">Unallocated</div><h2>07</h2></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Payment</th><th>Candidate</th><th>Confidence</th><th>Reasoning</th><th>Decision</th></tr></thead>
+            <tbody>
+              <tr><td>TXN-908721</td><td>Ali Traders</td><td>100%</td><td>Reference code AT-045 found</td><td><span class="pill success">Applied · Tier 1</span></td></tr>
+              <tr><td>TXN-908699</td><td>Malik Karyana</td><td>88%</td><td>Strong name + exact outstanding fit</td><td><span class="pill success">Applied · Tier 2</span></td></tr>
+              <tr><td>TXN-908612</td><td>New Star Store</td><td>72%</td><td>74% name · 70% amount · 70% date</td><td><span class="pill warning">Held</span></td></tr>
+              <tr><td>TXN-908577</td><td>Unknown</td><td>41%</td><td>No reliable candidate</td><td><span class="pill neutral">Unallocated</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+</section>

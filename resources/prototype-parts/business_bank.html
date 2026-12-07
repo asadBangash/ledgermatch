@@ -1,0 +1,19 @@
+<section id="bank" class="view active">
+<div class="welcome"><div><h1>Bank statement upload</h1><p>Import periodic CSV or Excel statements into your permanent payment ledger.</p></div></div>
+      <div class="card" style="max-width:850px">
+        <div class="steps"><div class="step active">01 · Upload file</div><div class="step">02 · Map columns</div><div class="step">03 · Validate</div><div class="step">04 · Import</div></div>
+        <div class="dropzone" onclick="document.getElementById('bankFile').click()">
+          <div style="font-size:30px">⇧</div>
+          <strong>Drop your bank statement here</strong>
+          <span class="small">CSV or Excel · Select a file to preview import</span>
+          <input id="bankFile" type="file" accept=".csv,.xls,.xlsx" hidden onchange="document.getElementById('fileName').textContent=this.files[0]?.name||''">
+        </div>
+        <p id="fileName" class="muted small" style="margin-top:8px"></p>
+        <div class="formgrid" style="margin-top:14px">
+          <div class="formgroup"><label>Bank / account label</label><input class="field" placeholder="e.g. HBL Business Account"></div>
+          <div class="formgroup"><label>Statement date range</label><input class="field" placeholder="01 Dec – 07 Dec 2026"></div>
+        </div>
+        <div class="notice" style="margin-top:14px">Column matching is flexible: transaction reference, amount, date, sender name and narration can appear in different column orders and formats. Duplicate transaction_reference values will be skipped.</div>
+        <div class="formactions"><button class="btn primary" onclick="toast('Upload preview validated — ready for backend API.')">Validate &amp; preview import →</button></div>
+      </div>
+</section>

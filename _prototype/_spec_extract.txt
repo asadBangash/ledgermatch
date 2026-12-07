@@ -1,0 +1,466 @@
+LedgerMatch — Software Requirements & Development Specification  |  Page 1
+ LedgerMatch
+ Invoice-Payment Reconciliation Platform for Small Wholesalers/Distributors
+Document Type:
+Software Requirements & Development Specification
+Prepared by:
+Aizaz Ahmad
+Program:
+BS Data Science — Final Year Project
+Target Market:
+Small wholesalers/distributors — Peshawar, D.I. Khan, Bannu (KPK, Pakistan)
+Purpose:
+Reference document for development team to build the MVP
+LedgerMatch — Software Requirements & Development Specification  |  Page 2
+1. Project Overview
+LedgerMatch is a web-based invoice-payment reconciliation tool built for small and mid-sized wholesalers and
+distributors in Pakistan who extend credit to retail shopkeepers. It automates the process of matching issued
+invoices against bank payments, holds uncertain matches instead of guessing, and gives business owners
+actionable intelligence — including risk scoring, credit limit protection, and collections reminders — that go beyond
+simple reconciliation. Its standing goal is less and less manual input from the owner; it does not claim zero manual
+work, because some payments cannot be identified from the available evidence.
+2. Problem Statement
+Small wholesalers/distributors sell goods on credit to hundreds of retailers. Retailers pay back irregularly — partial
+payments, delayed payments, and batched bank transfers that don't map cleanly to individual invoices. Bank
+narrations are often garbled and the businesses have no ERP. Reconciliation is currently done manually in Excel or
+registers, which is slow, error-prone, and causes real financial loss through missed or forgotten payments.
+Existing solutions fail this segment in two directions: enterprise platforms (e.g. Haball) require ERP integration and
+contracts that are unaffordable and unusable for small businesses; basic invoicing apps skip bank reconciliation
+entirely, leaving the core problem unsolved.
+3. Core Workflow (Critical — Read Before Building)
+This is not a one-time upload tool. The distributor continuously and permanently stores invoice records on a daily
+basis as they issue credit to retailers. Bank statements are uploaded periodically (weekly/monthly) and reconciled
+against this permanent, ever-growing invoice ledger. The database is the business's ongoing record of truth —
+nothing is session-based or temporary.
+
+Step 1: Owner adds invoices continuously (daily entry form, or bulk Excel/CSV upload for existing records) as
+they extend credit to retailers.
+
+Step 2: Owner uploads a bank statement export (CSV/Excel) periodically, plus manually logs any cash/cheque
+payments.
+
+Step 3: The reconciliation engine matches payments to invoices in two tiers (see Section 5.2). High-confidence
+matches are applied automatically, including payments that cover several invoices.
+
+Step 4: Uncertain payments are not forced onto an invoice. They are held as pending confirmation or kept as
+unallocated cash, and are resolved by the suspected retailer submitting a bank transaction ID (Section 5.4) or,
+in rare disputes, by the owner.
+
+Step 5: Dashboard shows outstanding balances, unallocated cash, risk scores, and aging — the owner acts on
+collections, not on data entry or matching.
+LedgerMatch — Software Requirements & Development Specification  |  Page 3
+4. Database Schema
+Recommended: SQLite for MVP (file-based, no server setup); can be migrated to PostgreSQL/MySQL for production scale.
+Table: users
+Field
+Description
+id
+Primary key
+username
+Unique login name
+password_hash
+Hashed password (never stored in plain text)
+Table: retailers
+Field
+Description
+id
+Primary key
+name
+Retailer/shopkeeper name
+phone
+Contact number (used for retailer confirmation challenges)
+reference_code
+Unique auto-generated code (e.g. AT-045) used for payment matching
+credit_limit
+Max outstanding balance owner allows for this retailer
+known_alternate_accounts
+Text list of alternate sender names/accounts the owner has recorded for this retailer
+Table: invoices
+Field
+Description
+id
+Primary key
+invoice_number
+Unique invoice identifier (used for deduplication on re-upload)
+retailer_id
+Foreign key to retailers
+amount
+Invoice amount
+date_issued
+Date of invoice
+status
+Unpaid / Partially Paid / Paid — computed from active allocations
+created_at
+Timestamp — supports continuous daily entry
+Table: payments
+Field
+Description
+id
+Primary key
+transaction_reference
+Unique bank transaction ID (used for deduplication and for validating retailer replies)
+amount
+Payment amount
+date_received
+Date payment was received
+sender_name_raw
+Sender name as it appears in bank record
+narration_text
+Free-text narration/note field from bank transfer
+method
+Bank Transfer / Cash / Cheque
+status
+Allocated / Partially Allocated / Pending Confirmation / Unallocated / Disputed
+hint_retailer_id
+Foreign key to retailers (nullable): best candidate for a held or unallocated payment;
+not applied
+hint_score, hint_reasoning
+Score and reasoning of that best candidate (e.g. "possibly Ali Traders, score 0.50")
+LedgerMatch — Software Requirements & Development Specification  |  Page 4
+Table: allocations
+Field
+Description
+id
+Primary key
+payment_id, invoice_id
+Foreign keys; one row per payment-to-invoice link (many-to-many)
+allocated_amount
+How much of the payment goes to this invoice
+match_type
+Reference Code / Exact Amount / Split / Weighted Score / Retailer-Confirmed / Manual
+confidence, reasoning
+Audit trail, e.g. "82% name similarity + exact amount"
+created_at
+When the match was made
+reversed_at
+Set when the owner reverses the match (nullable); history is never deleted
+Table: aliases
+Field
+Description
+id
+Primary key
+sender_name_raw
+Sender name or account as seen in the bank record
+retailer_id
+Foreign key to retailers
+allocation_id
+Foreign key to the allocation that created the alias (so it can be removed on reversal)
+source
+Reference code / Retailer-confirmed / Exact amount plus good name match
+created_at
+When the alias was added
+Table: confirmation_requests
+Field
+Description
+id
+Primary key
+retailer_id, payment_id
+Foreign keys: who was asked, about which held payment
+token
+Single-use link token
+expires_at
+Expiry of the link (default 7 days)
+attempts
+Failed attempts so far (link locks after 3)
+status
+Open / Confirmed / Locked / Expired
+Derived values (computed, not stored independently): an invoice's outstanding balance = invoice amount minus the sum of its
+active allocations; a payment's unallocated remainder = payment amount minus the sum of its active allocations; invoice status is
+computed from these sums. Invariants: allocations per payment never exceed the payment amount; allocations per invoice never
+exceed the invoice amount; matching uses the outstanding balance, not the original invoice amount.
+LedgerMatch — Software Requirements & Development Specification  |  Page 5
+5. Functional Requirements
+5.1 Continuous Invoice Storage
+
+Daily entry form: retailer (dropdown), amount, date (defaults to today), auto-generated invoice number.
+
+Bulk Excel/CSV upload supported for existing historical records.
+
+Deduplication on upload: check invoice_number against database; skip if exists, insert if new. Never create
+duplicates on repeat uploads.
+
+All records persist permanently — this is the business's ongoing ledger, not a temporary session.
+5.2 Bank Statement Reconciliation Engine (Two-Tier)
+The engine matches each unresolved payment in two tiers. It applies a result automatically only when it clears a
+high-confidence bar; it never forces a low-confidence guess onto the ledger. A wrong match silently corrupts
+balances, which cascades into wrong risk scores, wrong credit warnings, and reminders to retailers who already
+paid.
+Tier 1 — high-confidence passes (no human involvement), in priority order:
+
+Pass 1 — Reference Code Match: search narration_text for a retailer's reference_code (case-insensitive). The
+retailer is identified and the payment is allocated across that retailer's open invoices (see Allocation rules).
+Auto-applied.
+
+Pass 2 — Exact Amount: payment amount equals a single invoice's outstanding balance within a configurable
+date window (default 0–30 days). Auto-applied when there is one unambiguous candidate; if several are equally
+plausible, the payment goes to Tier 2.
+
+Pass 3 — Split / Batched Payments (many-to-many): once the retailer is identified (reference code, learned
+alias, or name similarity at or above a configurable identification threshold), search that retailer's open invoices
+for a combination of two or more whose outstanding balances sum to the payment amount within a small
+tolerance for bank charges. If several combinations work, prefer the oldest invoices (first in, first out).
+Auto-applied.
+Tier 2 — weighted score for the remaining payments:
+confidence = 0.5 × name_similarity + 0.4 × amount_match_score + 0.1 × date_proximity_score
+name_similarity compares sender_name_raw (using rapidfuzz) against retailer names, known_alternate_accounts,
+and learned aliases. For a set of invoices, the name score is taken at payment level, the amount fit at set level (an
+exact sum scores 1.0), and the date score on the set (e.g. how closely it follows oldest-first order).
+Score
+Action
+0.85 or higher
+Applied automatically.
+0.60 to 0.84
+Held as "pending confirmation". Not applied. Suspected payer(s) are asked for proof (Section
+5.4).
+Below 0.60
+No match. Payment is recorded as "received, source unknown" and retried on later runs.
+The 0.85 and 0.60 cut-offs are configurable starting values; tune them on messy test data by plotting precision and recall across
+thresholds. The exact decay functions for amount_match_score and date_proximity_score are to be fixed during implementation.
+Allocation rules (when a retailer is identified):
+
+Apply the payment to a single open invoice whose outstanding balance equals the amount; otherwise to a set of
+two or more invoices (Pass 3); otherwise apply it oldest-first as a partial payment and leave the remainder
+visible as account credit. Do not force a fit.
+
+One invoice paid across several payments stays Partially Paid until allocations reach the invoice amount, then
+becomes Paid.
+
+Cap subset search at roughly 15–20 open invoices per retailer, or use dynamic programming over whole-rupee
+amounts. Splits depend on correct retailer identification, so Pass 3 only runs for an identified retailer.
+Held and unallocated payments:
+
+A held payment changes no invoice status or balance. Store the best candidate as a hint (retailer, score,
+reasoning) with the payment, without applying it.
+LedgerMatch — Software Requirements & Development Specification  |  Page 6
+
+Payments below 0.60 stay in an unallocated pool ("received, source unknown"). Re-score the pool automatically
+on every reconciliation run, whenever an alias is learned, and whenever a new invoice is added.
+
+Held, unallocated, and disputed payments never trigger reminders or credit-limit actions on their own.
+Audit, reversibility, and deduplication:
+
+Every match is stored in the allocations table with its type, score, reasoning, and timestamp, viewable from the
+dashboard (e.g. "matched on 82% name similarity + exact amount").
+
+The owner can reverse or correct any match at any time. Reversal sets reversed_at (history is kept),
+recomputes the status of every invoice touched, and deletes any alias that match created. The owner can also
+assign a pending, unallocated, or disputed payment manually (match_type Manual).
+
+Deduplication also applies to payments: match on transaction_reference so re-uploading an overlapping date
+range from the bank statement never creates duplicate payment records.
+
+Bank statement column headers are matched flexibly (case- and punctuation-insensitive, order-independent) so
+exports from different banks can be uploaded without a fixed template.
+5.3 Alias Learning
+
+When a payment from a new sender name or account is matched with high confidence, save that sender as an
+alias for the retailer (aliases table). The next payment from that sender gets a higher name score (an exact alias
+match scores 1.0), so fewer payments fall into the held band over time.
+
+Learn only from trustworthy matches: a reference-code match, a retailer-confirmed transaction ID, or an
+exact amount plus a good name match.
+
+Never learn from held, unallocated, or guessed matches, otherwise the system reinforces its own mistakes.
+
+Undo on reversal: if the owner reverses a match, delete the alias it created.
+
+Alias learning only helps repeat senders; a first-time payer still scores low. It is the project's academic
+differentiator, so its effect must be measured (Section 9).
+5.4 Retailer Self-Confirmation of Held Payments
+For held payments the system asks the suspected payer for proof, not a "yes". It never asks "did you pay Rs. X on
+this date?", because that leaks payment details and makes lying trivial. It sends a blind challenge:
+"We received a payment we couldn't identify. If it was yours, enter your bank's transaction ID here: [link]"
+
+The message contains no amount, date, bank, account number, or other retailer's name. The retailer must
+supply the transaction ID from their own banking receipt, and the system validates it against
+transaction_reference in the uploaded statement.
+
+Send only to the top 1–3 candidates, never reveal that others were asked, and send only to phone numbers
+already in the retailers table. Links are single-use, expire, are rate-limited, and carry no login details.
+
+A claim can only attribute a deposit that already exists in the bank statement; it can never create money. A
+receipt screenshot is not accepted as proof.
+
+MVP: simulated. The system generates the challenge, the owner sends it manually (copy, or a one-click
+WhatsApp link), and a simple form validates the reply against the statement automatically. Automated sending
+(WhatsApp Business API or email) is future work.
+Outcome
+What the system does
+One valid transaction ID
+Apply the match as "retailer-confirmed" with high confidence; save the alias; update
+invoice status.
+Wrong or invalid ID
+Do not apply. Do not say what was wrong. After 3 attempts, lock the link.
+Two retailers claim the same payment
+Apply nothing; mark "Disputed". This is the only case that needs the owner (manual
+assignment).
+No reply within a set period (default 7
+days)
+Leave unallocated and retry matching later.
+5.5 Automated Reminders for Short/Unpaid/Delayed Retailers
+
+Identify retailers with Unpaid or Partially Paid invoices overdue beyond a configurable threshold (e.g. 15+ days).
+LedgerMatch — Software Requirements & Development Specification  |  Page 7
+
+Check before reminding: look for unallocated or pending payments weakly pointing to that retailer. If any exist,
+draft the softer wording that includes the transaction-ID confirmation link instead of a plain demand, so a retailer
+who already paid is not wrongly accused.
+
+Use an LLM API (OpenAI or Groq) to auto-generate a polite, personalized reminder message in Urdu/Roman
+Urdu/English, referencing retailer name, amount owed, and days overdue.
+
+MVP: display the drafted message with a Copy button — owner pastes into WhatsApp manually. No paid
+messaging API required for MVP.
+
+Future/stretch: integrate WhatsApp Business API or email sending for one-click automated dispatch.
+5.6 Retailer Risk Score
+
+Calculate a risk score per retailer from their payment history, based on: % of invoices paid late (past due date);
+% of invoices paid only partially; average days overdue across their invoice history.
+
+Combine into a simple weighted score (0–100, or Low/Medium/High label). A clear, explainable rules-based
+formula is preferred over a black-box model for this MVP.
+
+Display prominently next to each retailer in the dashboard, color-coded (green/yellow/red), so the owner can
+spot risk before extending further credit.
+5.7 Credit Limit Alerts
+
+Owner sets a credit_limit per retailer (e.g. "don't let Ali Traders owe more than Rs. 50,000").
+
+On creating a new invoice, system checks: (retailer's current total unpaid balance + new invoice amount) >
+credit_limit? The balance is computed from applied allocations only.
+
+If exceeded, show a clear warning before saving: "This will push [Retailer]'s balance to Rs. X, over their Rs. Y
+limit." Owner may still proceed — this is a warning, not a hard block — but must see it first.
+
+If pending or unallocated payments are hinted to that retailer, the warning states that the balance may be
+overstated. Held or unallocated payments never trigger a credit warning on their own.
+5.8 Natural-Language Query ("Ask Your Ledger") — Stretch Feature
+
+A chat input on the dashboard where the owner types a question in plain English or Roman Urdu (e.g. "Which
+retailers owe me the most?").
+
+LLM API interprets the question and converts it into a structured query against the database, returning a
+plain-language answer.
+
+Security requirement: restrict the AI-generated query to read-only (SELECT) operations only — never allow
+INSERT/UPDATE/DELETE to be generated or executed from this feature.
+LedgerMatch — Software Requirements & Development Specification  |  Page 8
+6. Dashboard (Main Screen) Requirements
+At a glance, the dashboard must show:
+
+Total outstanding balance across all retailers, with the unallocated cash total beside it
+
+Aging breakdown: 0–15 / 15–30 / 30–60 / 60+ days overdue
+
+Risk score list, sorted highest-risk first
+
+Pending-confirmation list (held payments) and disputed payments, linking to the reconciliation screen
+
+Optional list of low-confidence matches with scores and reasoning (optional review only, never blocks the
+workflow)
+
+Quick-access reminder drafts for overdue retailers
+
+Natural-language query box (if included in this build phase)
+7. Recommended Technology Stack
+Layer
+Technology
+Notes
+Backend
+Python (Flask or FastAPI)
+Core logic, API endpoints
+Database
+SQLite (MVP), PostgreSQL/MySQL (scale)
+Structured, relational data
+Matching Logic
+pandas + rapidfuzz
+File parsing, fuzzy name matching, weighted
+scoring
+Frontend
+Streamlit or lightweight HTML/CSS/JS
+Fast to build, functional dashboard
+Reporting
+Power BI (connected to database)
+Reconciliation & aging reports
+AI Features
+OpenAI API or Groq API
+Reminders, natural-language query
+Automation
+PowerShell scripts
+Scheduled tasks (e.g. weekly reports)
+8. Non-Functional Requirements
+
+Data integrity: deduplication on both invoice_number and transaction_reference is mandatory to prevent
+duplicate records on repeat uploads.
+
+Incremental processing: re-running reconciliation must only process new/unresolved records; previously
+applied matches must remain untouched unless explicitly reversed by the owner.
+
+Auditability: every match is logged in the allocations table with timestamp, match_type, confidence score, and
+reasoning, so any match can be traced and corrected after the fact.
+
+Reversibility: the owner must be able to reverse or correct any match from the dashboard at any time, without
+losing history.
+
+Data privacy: this application handles real business financial data; basic access protection (login/password
+with hashed passwords) is required even at MVP stage.
+
+Retailer-page security: challenge links use single-use, expiring tokens with rate limiting and attempt lockout,
+and reveal no ledger data to the retailer.
+
+Honest scope: the product aims for "no required review" and "less and less manual input"; it must not be
+described as zero manual work.
+
+Language support: UI text and AI-generated messages should support Urdu/Roman Urdu alongside English,
+given the target user base.
+9. Evaluation Plan
+Results must be reported as synthetic unless real anonymized statements are obtained. The evaluation must
+support the claims made in the defense:
+Metric
+Why
+Precision and recall per confidence tier
+Backs the claim that auto-applied matches are reliable
+LedgerMatch — Software Requirements & Development Specification  |  Page 9
+Metric
+Why
+Precision/recall across thresholds (sweep around 0.85 and
+0.60)
+Justifies the cut-offs
+Ablation of the three weights (0.5 / 0.4 / 0.1)
+Shows the weights are not arbitrary
+Share of payments matched by each pass
+Shows how much Pass 1 (reference code) contributes
+Auto-match rate and hold rate over simulated months
+Shows alias learning improves over time
+Unallocated cash balance
+Matches the industry metric for unapplied cash
+Robustness on messy narrations (typos, missing references,
+shared amounts, partial payments)
+Tests the system outside clean synthetic data
+Split-payment accuracy (subset search)
+Validates the many-to-many logic
+10. Development Priority Order
+Build in this order — each phase should be working and demoable before moving to the next:
+Phase
+Scope
+1
+Database schema (including allocations and aliases) + continuous invoice entry (Section 5.1)
+2
+Bank statement upload + reconciliation engine: Tier 1 passes, weighted score, allocations, held/unallocated
+handling, alias learning (Sections 5.2, 5.3)
+3
+Dashboard: outstanding balances, unallocated cash, aging breakdown, pending-confirmation list (Section 6)
+4
+Simulated retailer confirmation flow (Section 5.4)
+5
+Credit Limit Alerts (Section 5.7) — simple rule, high business value
+6
+Retailer Risk Score (Section 5.6)
+7
+Automated Reminders (Section 5.5) — optional until the core is demoable
+8
+Natural-Language Query — stretch feature if time allows (Section 5.8)
+Contact: Aizaz Ahmad — BS Data Science, Final Year Project. This document should be treated as the single source of truth for
+MVP scope; any feature additions beyond this document should be discussed before implementation to keep the build within
+project timeline.

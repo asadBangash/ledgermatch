@@ -1,0 +1,21 @@
+<section id="settings" class="view active">
+<div class="welcome"><div><h1>Business settings</h1><p>Configure your business workspace identity and reconciliation defaults.</p></div></div>
+      <div class="card" style="max-width:850px">
+        <h3>Business profile</h3>
+        <div class="formgrid">
+          <div class="formgroup"><label>Business name</label><input class="field" id="setBizName" value="Rehman Distributors"></div>
+          <div class="formgroup"><label>Business phone</label><input class="field" id="setBizPhone" value="+92 300 1234567"></div>
+          <div class="formgroup"><label>City</label><input class="field" id="setBizCity" value="Peshawar"></div>
+          <div class="formgroup"><label>Currency</label><input class="field" value="PKR · Pakistani Rupee" disabled></div>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+        <h3>Matching configuration</h3>
+        <div class="formgrid">
+          <div class="formgroup"><label>Auto-apply confidence threshold</label><input class="field" value="0.85"></div>
+          <div class="formgroup"><label>Pending confirmation threshold</label><input class="field" value="0.60"></div>
+          <div class="formgroup"><label>Exact amount date window (days)</label><input class="field" value="0–30"></div>
+          <div class="formgroup"><label>Overdue reminder threshold (days)</label><input class="field" value="15"></div>
+        </div>
+        <div class="formactions"><button class="btn primary" onclick="saveBusinessSettings()">Save settings</button></div>
+      </div>
+</section>

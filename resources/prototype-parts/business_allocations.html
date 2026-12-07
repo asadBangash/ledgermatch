@@ -1,0 +1,16 @@
+<section id="allocations" class="view active">
+<div class="welcome"><div><h1>Allocation audit trail</h1><p>Every match is traceable, explainable and reversible. History is never deleted.</p></div></div>
+      <div class="card tablecard">
+        <div class="tabletop"><h3>Payment-to-invoice allocations</h3><input class="field" placeholder="Search allocation" oninput="filterTable(this, 'allocTable')"></div>
+        <div class="table-wrap">
+          <table id="allocTable">
+            <thead><tr><th>Allocation</th><th>Payment</th><th>Invoice</th><th>Allocated</th><th>Match type</th><th>Confidence &amp; reasoning</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>AL-5008</td><td>TXN-908721</td><td>INV-1092</td><td>Rs. 75,000</td><td>Reference code</td><td>100% · AT-045 in narration</td><td><button class="iconbtn" onclick="confirmReverse('AL-5008')">Reverse</button></td></tr>
+              <tr><td>AL-5009</td><td>TXN-908721</td><td>INV-1089</td><td>Rs. 45,000</td><td>Split</td><td>100% · Oldest-first allocation</td><td><button class="iconbtn" onclick="confirmReverse('AL-5009')">Reverse</button></td></tr>
+              <tr><td>AL-5007</td><td>TXN-908699</td><td>INV-1097</td><td>Rs. 25,000</td><td>Weighted score</td><td>88% · Strong name + exact amount</td><td><button class="iconbtn" onclick="confirmReverse('AL-5007')">Reverse</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+</section>

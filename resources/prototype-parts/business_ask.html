@@ -1,0 +1,17 @@
+<section id="ask" class="view active">
+<div class="welcome"><div><h1>Ask Your Ledger ✧</h1><p>Ask questions in English or Roman Urdu about your business ledger.</p></div><span class="pill info">Read-only assistant</span></div>
+      <div class="card" style="max-width:850px">
+        <div class="notice">AI responses are read-only in LedgerMatch. The assistant queries your business ledger information and never mutates financial records.</div>
+        <div style="background:#f7f9fd;border-radius:14px;padding:16px;margin:14px 0">
+          <b>Ledger Assistant</b>
+          <p class="muted" style="margin:6px 0">Try: “Which retailers owe me the most?” or “Kon se invoices 30 din se zyada overdue hain?”</p>
+          <div class="pill info">Example insight</div>
+          <p style="margin:8px 0 0">Ali Traders has the highest outstanding balance at Rs. 182,000, followed by Malik Karyana at Rs. 124,500.</p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input class="field" style="flex:1" id="askInput" placeholder="Ask your ledger in English or Roman Urdu...">
+          <button class="btn primary" onclick="answerAsk()">Ask →</button>
+        </div>
+        <div id="askAnswer" class="notice hidden" style="margin-top:14px"></div>
+      </div>
+</section>
