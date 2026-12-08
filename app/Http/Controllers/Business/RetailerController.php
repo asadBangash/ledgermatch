@@ -37,6 +37,7 @@ class RetailerController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:180'],
             'phone' => ['nullable', 'string', 'max:32'],
+            'email' => ['nullable', 'email', 'max:180'],
             'credit_limit' => ['nullable', 'numeric', 'min:0'],
             'known_alternate_accounts' => ['nullable', 'string'],
         ]);
@@ -48,6 +49,7 @@ class RetailerController extends Controller
             'business_id' => $businessId,
             'name' => $data['name'],
             'phone' => $data['phone'] ?? null,
+            'email' => $data['email'] ?? null,
             'reference_code' => $code,
             'credit_limit' => $data['credit_limit'] ?? 0,
             'known_alternate_accounts' => $data['known_alternate_accounts'] ?? null,
@@ -65,6 +67,7 @@ class RetailerController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:180'],
             'phone' => ['nullable', 'string', 'max:32'],
+            'email' => ['nullable', 'email', 'max:180'],
             'credit_limit' => ['nullable', 'numeric', 'min:0'],
             'known_alternate_accounts' => ['nullable', 'string'],
         ]);

@@ -26,6 +26,11 @@ class Invoice extends Model
         ];
     }
 
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class);
+    }
+
     public function retailer(): BelongsTo
     {
         return $this->belongsTo(Retailer::class);

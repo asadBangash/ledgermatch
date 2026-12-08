@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PlatformSetting;
+use App\Models\PlatformSmtpConfig;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
 
@@ -14,6 +15,7 @@ class SettingsController extends Controller
         return view('superadmin.settings.index', [
             'activeView' => 'adminSettings',
             'pageTitle' => 'Platform Settings',
+            'platformSmtp' => PlatformSmtpConfig::current(),
             'settings' => [
                 'platform_name' => PlatformSetting::getValue('platform_name', 'LedgerMatch'),
                 'trial_days' => PlatformSetting::getValue('trial_days', '14'),
@@ -38,10 +40,6 @@ class SettingsController extends Controller
             'platform_name' => ['nullable', 'string', 'max:120'],
             'trial_days' => ['nullable', 'integer', 'min:0'],
             'bank_upload_max_mb' => ['nullable', 'integer', 'min:1'],
-            'smtp_host' => ['nullable', 'string', 'max:180'],
-            'smtp_port' => ['nullable', 'integer'],
-            'smtp_sender' => ['nullable', 'email'],
-            'smtp_encryption' => ['nullable', 'string', 'max:10'],
             'session_idle' => ['nullable', 'integer', 'min:5'],
         ]);
 

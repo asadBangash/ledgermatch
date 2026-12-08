@@ -12,7 +12,7 @@ class Retailer extends Model
     use BelongsToBusiness, SoftDeletes;
 
     protected $fillable = [
-        'business_id', 'name', 'phone', 'reference_code', 'credit_limit',
+        'business_id', 'name', 'phone', 'email', 'reference_code', 'credit_limit',
         'known_alternate_accounts', 'risk_score', 'risk_label',
     ];
 

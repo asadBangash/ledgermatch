@@ -59,18 +59,31 @@ class CollectionReminderService
         ]);
     }
 
-    public function overdueInvoices(int $businessId)
+    public function overdueInvoices(int $businessId, ?int $thresholdDays = null)
     {
+        $thresholdDays ??= self::OVERDUE_DAYS;
+
         return Invoice::query()
             ->with('retailer')
             ->where('business_id', $businessId)
             ->whereIn('status', ['unpaid', 'partially_paid'])
             ->get()
-            ->filter(function (Invoice $invoice) {
+            ->filter(function (Invoice $invoice) use ($thresholdDays) {
                 $due = $invoice->due_date ?? $invoice->date_issued->copy()->addDays(30);
 
-                return now()->diffInDays($due, false) <= -self::OVERDUE_DAYS;
-            });
+                return now()->diffInDays($due, false) <= -$thresholdDays;
+            })
+            ->values();
+    }
+
+    public function overdueDays(Invoice $invoice): int
+    {
+        $due = $invoice->due_date ?? $invoice->date_issued->copy()->addDays(30);
+        if (now()->lessThanOrEqualTo($due)) {
+            return 0;
+        }
+
+        return (int) now()->diffInDays($due);
     }
 
     private function composeMessage(

@@ -66,9 +66,9 @@ class LedgerMatchSeeder extends Seeder
         );
 
         $retailerSeed = [
-            ['name' => 'Ali Traders', 'reference_code' => 'AT-045', 'phone' => '03001234567', 'credit_limit' => 200000],
-            ['name' => 'Malik Karyana Store', 'reference_code' => 'MK-021', 'phone' => '03007654321', 'credit_limit' => 150000],
-            ['name' => 'New Star Store', 'reference_code' => 'NS-018', 'phone' => '03004567890', 'credit_limit' => 180000],
+            ['name' => 'Ali Traders', 'reference_code' => 'AT-045', 'phone' => '03001234567', 'email' => 'ali.traders@example.pk', 'credit_limit' => 200000],
+            ['name' => 'Malik Karyana Store', 'reference_code' => 'MK-021', 'phone' => '03007654321', 'email' => 'malik.store@example.pk', 'credit_limit' => 150000],
+            ['name' => 'New Star Store', 'reference_code' => 'NS-018', 'phone' => '03004567890', 'email' => 'newstar@example.pk', 'credit_limit' => 180000],
         ];
 
         $risk = app(RetailerRiskService::class);

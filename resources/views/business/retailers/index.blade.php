@@ -12,6 +12,7 @@
       <div class="formgrid">
         <div class="formgroup"><label>Name *</label><input class="field" name="name" required></div>
         <div class="formgroup"><label>Phone</label><input class="field" name="phone"></div>
+        <div class="formgroup"><label>Email (reminders)</label><input class="field" type="email" name="email" placeholder="retailer@example.com"></div>
         <div class="formgroup"><label>Credit limit (PKR)</label><input class="field" name="credit_limit" type="number" min="0" step="0.01"></div>
         <div class="formgroup full"><label>Known alternate accounts</label><input class="field" name="known_alternate_accounts" placeholder="Comma-separated sender names"></div>
       </div>

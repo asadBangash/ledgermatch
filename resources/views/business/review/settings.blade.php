@@ -9,7 +9,10 @@
         <div class="formgroup"><label>City</label><input class="field" name="city" id="setBizCity" value="{{ $business->city }}"></div>
         <div class="formgroup"><label>Phone</label><input class="field" name="phone" value="{{ $business->phone }}"></div>
       </div>
-      <div class="formactions"><button class="btn primary" type="submit">Save settings</button></div>
+      <div class="formactions">
+        <button class="btn primary" type="submit">Save settings</button>
+        <a class="btn ghost sm" href="{{ route('business.smtp.index') }}">Email / SMTP configuration</a>
+      </div>
     </form>
   </div>
 </section>

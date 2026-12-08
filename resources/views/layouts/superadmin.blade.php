@@ -62,6 +62,9 @@
     @if (session('status'))
       <div class="notice ok">{{ session('status') }}</div>
     @endif
+    @if (session('error'))
+      <div class="notice warn">{{ session('error') }}</div>
+    @endif
     @if ($errors->any())
       <div class="notice warn">{{ $errors->first() }}</div>
     @endif

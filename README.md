@@ -55,9 +55,30 @@ Original static files: `_prototype/index.html`, `_prototype/LedgerMatch_Develope
 - Separate Super Admin guard (`superadmin`)
 - Two-tier reconciliation (`App\Services\ReconciliationService`) — 85% / 60% thresholds per SRC
 - Bank CSV/Excel import, allocations, reversals, aliases, retailer confirmation links (`/confirm/{token}`)
-- Collection reminder drafting with pending-payment aware wording
+- Collection reminder emails (automatic scheduler + manual send) with per-business SMTP (platform or custom)
+- **Ask Your Ledger**: predefined questions answered from live database queries (no external AI APIs)
+- Credit limit editing with audit trail
 
-## External integrations (structure only)
+## Scheduler & queue (reminder emails)
 
-- **Ask Your Ledger**: UI present; connect `OPENAI_API_KEY` / Groq in `.env` when enabling LLM SQL guard.
-- **WhatsApp/email**: reminders use copy/paste MVP per SRC.
+Reminder emails are queued. Configure `.env`:
+
+```env
+QUEUE_CONNECTION=database   # or redis
+MAIL_MAILER=log             # optional fallback; reminders use per-business/platform SMTP at send time
+```
+
+Run migrations (includes `jobs` table from Laravel), then:
+
+```bash
+php artisan migrate
+php artisan queue:work
+```
+
+Cron (every minute) for the Laravel scheduler:
+
+```cron
+* * * * * cd /path/to/ledgermatch && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Scheduled command: `ledgermatch:process-reminders` (daily 08:00 server time). Adjust in `bootstrap/app.php` if needed.
