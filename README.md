@@ -53,7 +53,7 @@ Original static files: `_prototype/index.html`, `_prototype/LedgerMatch_Develope
 
 - Multi-tenant business workspace (`business_id` scoping + middleware)
 - Separate Super Admin guard (`superadmin`)
-- Two-tier reconciliation (`App\Services\ReconciliationService`) — 85% / 60% thresholds per SRC
+- Two-tier reconciliation (`App\Services\ReconciliationService`) — sender identity required before amount rules; trusted aliases only from reference code, retailer confirmation, or manual assignment; amount-only global matching disabled
 - Bank CSV/Excel import, allocations, reversals, aliases, retailer confirmation links (`/confirm/{token}`)
 - Collection reminder emails (automatic scheduler + manual send) with per-business SMTP (platform or custom)
 - **Ask Your Ledger**: predefined questions answered from live database queries (no external AI APIs)

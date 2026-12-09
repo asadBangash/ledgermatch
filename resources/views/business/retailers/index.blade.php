@@ -30,7 +30,7 @@
     </div>
     <div class="table-wrap">
       <table id="retailerTable">
-        <thead><tr><th>Retailer</th><th>Reference code</th><th>Phone</th><th>Outstanding</th><th>Credit limit</th><th>Risk</th></tr></thead>
+        <thead><tr><th>Retailer</th><th>Reference code</th><th>Phone</th><th>Outstanding</th><th>Advance</th><th>Credit limit</th><th>Risk</th></tr></thead>
         <tbody>
           @foreach ($retailers as $retailer)
             @php
@@ -42,6 +42,7 @@
               <td>{{ $retailer->reference_code }}</td>
               <td>{{ $retailer->phone }}</td>
               <td class="amount">{{ \App\Support\Money::pkr($outstanding) }}</td>
+              <td class="amount">{{ \App\Support\Money::pkr($retailer->advance_balance) }}</td>
               <td>{{ \App\Support\Money::pkr($retailer->credit_limit) }}</td>
               <td><span class="pill {{ $pill }}">{{ ucfirst($retailer->risk_label ?? 'low') }} · {{ $retailer->risk_score ?? 0 }}</span></td>
             </tr>

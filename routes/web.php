@@ -57,6 +57,7 @@ Route::middleware(['auth', 'business'])->prefix('app')->name('business.')->group
 
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
+    Route::post('/payments/{payment}/assign', [PaymentController::class, 'assign'])->name('payments.assign');
 
     Route::get('/bank-statements', [BankStatementController::class, 'index'])->name('bank.index');
     Route::post('/bank-statements', [BankStatementController::class, 'store'])->name('bank.store');
@@ -68,6 +69,7 @@ Route::middleware(['auth', 'business'])->prefix('app')->name('business.')->group
     Route::get('/unallocated', [ReviewController::class, 'unallocated'])->name('unallocated.index');
     Route::get('/disputes', [ReviewController::class, 'disputes'])->name('disputes.index');
     Route::get('/allocations', [AllocationController::class, 'index'])->name('allocations.index');
+    Route::get('/allocations/export', [AllocationController::class, 'export'])->name('allocations.export');
     Route::post('/allocations/{allocation}/reverse', [AllocationController::class, 'reverse'])->name('allocations.reverse');
     Route::get('/aliases', [ReviewController::class, 'aliases'])->name('aliases.index');
     Route::get('/credit-limits', [CreditLimitController::class, 'index'])->name('credit.index');

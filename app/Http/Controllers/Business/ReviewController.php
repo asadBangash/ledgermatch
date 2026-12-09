@@ -40,13 +40,18 @@ class ReviewController extends Controller
 
     public function unallocated()
     {
+        $businessId = auth()->user()->business_id;
         $payments = Payment::query()
-            ->where('business_id', auth()->user()->business_id)
-            ->where('status', 'unallocated')
+            ->with(['hintRetailer', 'assignedRetailer'])
+            ->where('business_id', $businessId)
+            ->where('entry_type', 'customer_payment')
+            ->whereIn('status', ['unallocated', 'partially_allocated'])
             ->latest()
             ->paginate(20);
 
-        return view('business.review.unallocated', compact('payments') + [
+        $retailers = Retailer::query()->where('business_id', $businessId)->orderBy('name')->get(['id', 'name']);
+
+        return view('business.review.unallocated', compact('payments', 'retailers') + [
             'activeView' => 'unallocated',
             'pageTitle' => 'Unallocated cash',
         ]);

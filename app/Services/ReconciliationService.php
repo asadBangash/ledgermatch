@@ -18,6 +18,12 @@ class ReconciliationService
 
     public const HOLD_THRESHOLD = 0.60;
 
+    /** Minimum sender-name confidence required before any auto allocation. */
+    public const MIN_NAME_FOR_AUTO = 0.70;
+
+    /** Minimum sender-name confidence before amount-based rules run. */
+    public const MIN_NAME_FOR_AMOUNT_RULES = 0.75;
+
     public function __construct(
         private readonly PaymentAllocationService $allocations,
     ) {}
@@ -35,6 +41,7 @@ class ReconciliationService
 
             $payments = Payment::query()
                 ->where('business_id', $businessId)
+                ->where('entry_type', 'customer_payment')
                 ->whereIn('status', ['unallocated', 'pending_confirmation', 'partially_allocated'])
                 ->lockForUpdate()
                 ->get();
@@ -66,6 +73,10 @@ class ReconciliationService
 
     public function matchPayment(Payment $payment): string
     {
+        if ($payment->entry_type === 'bank_credit') {
+            return 'none';
+        }
+
         if (bccomp($payment->unallocatedRemainder(), '0', 2) <= 0) {
             return 'none';
         }
@@ -74,16 +85,23 @@ class ReconciliationService
         $retailers = Retailer::query()->where('business_id', $businessId)->get();
         $aliases = SenderAlias::query()->where('business_id', $businessId)->get();
 
+        if ($payment->assigned_retailer_id) {
+            $retailer = $retailers->firstWhere('id', $payment->assigned_retailer_id);
+            if ($retailer) {
+                return $this->autoAllocateIdentifiedRetailer($payment, $retailer, $aliases, fromAssignment: true);
+            }
+        }
+
         if ($tier1 = $this->tier1ReferenceCode($payment, $retailers)) {
             return $tier1;
         }
 
-        if ($tier1 = $this->tier1ExactAmount($payment, $retailers)) {
-            return $tier1;
-        }
-
-        if ($tier1 = $this->tier1SplitBatch($payment, $retailers, $aliases)) {
-            return $tier1;
+        $identified = $this->identifyRetailer($payment, $retailers, $aliases, self::MIN_NAME_FOR_AMOUNT_RULES);
+        if ($identified) {
+            $result = $this->autoAllocateIdentifiedRetailer($payment, $identified, $aliases, fromAssignment: false);
+            if ($result === 'auto') {
+                return 'auto';
+            }
         }
 
         return $this->tier2Weighted($payment, $retailers, $aliases);
@@ -102,9 +120,15 @@ class ReconciliationService
                     'Reference Code',
                     1.0,
                     "Reference code {$retailer->reference_code} found in narration.",
-                    true,
+                    learnAlias: true,
                 );
-                $payment->update(['status' => 'allocated', 'hint_retailer_id' => null, 'hint_score' => null, 'hint_reasoning' => null]);
+                $payment->update([
+                    'status' => $this->statusAfterApply($payment),
+                    'hint_retailer_id' => null,
+                    'hint_score' => null,
+                    'hint_reasoning' => null,
+                    'assigned_retailer_id' => $retailer->id,
+                ]);
 
                 return 'auto';
             }
@@ -113,78 +137,121 @@ class ReconciliationService
         return null;
     }
 
-    private function tier1ExactAmount(Payment $payment, Collection $retailers): ?string
-    {
+    private function autoAllocateIdentifiedRetailer(
+        Payment $payment,
+        Retailer $retailer,
+        Collection $aliases,
+        bool $fromAssignment,
+    ): string {
+        $nameScore = $this->nameScore($payment, $retailer, $aliases);
         $amount = $payment->unallocatedRemainder();
         $windowStart = $payment->date_received->copy()->subDays(30);
-
-        $candidates = Invoice::query()
-            ->where('business_id', $payment->business_id)
-            ->whereIn('status', ['unpaid', 'partially_paid'])
-            ->where('date_issued', '>=', $windowStart)
-            ->get()
-            ->filter(fn (Invoice $i) => bccomp($i->outstandingBalance(), $amount, 2) === 0);
-
-        if ($candidates->count() === 1) {
-            $invoice = $candidates->first();
-            $this->allocations->allocate($payment, [
-                ['invoice' => $invoice, 'amount' => $amount],
-            ], 'Exact Amount', 1.0, 'Exact outstanding balance match within date window.', true);
-            $payment->update(['status' => 'allocated']);
-
-            return 'auto';
-        }
-
-        return null;
-    }
-
-    private function tier1SplitBatch(Payment $payment, Collection $retailers, Collection $aliases): ?string
-    {
-        $retailer = $this->identifyRetailer($payment, $retailers, $aliases, 0.75);
-        if (! $retailer) {
-            return null;
-        }
 
         $open = Invoice::query()
             ->where('business_id', $payment->business_id)
             ->where('retailer_id', $retailer->id)
             ->whereIn('status', ['unpaid', 'partially_paid'])
+            ->where('date_issued', '>=', $windowStart)
             ->orderBy('date_issued')
             ->limit(20)
             ->get();
 
-        $target = (float) $payment->unallocatedRemainder();
-        $combo = $this->findInvoiceCombination($open, $target, 1.0);
+        $exact = $open->filter(fn (Invoice $i) => bccomp($i->outstandingBalance(), $amount, 2) === 0);
+        if ($exact->count() === 1) {
+            $invoice = $exact->first();
+            $reason = sprintf(
+                'Sender matched %s (%.0f%% name). Exact invoice %s outstanding equals payment.',
+                $retailer->name,
+                $nameScore * 100,
+                $invoice->invoice_number,
+            );
+            $this->allocations->allocate($payment, [
+                ['invoice' => $invoice, 'amount' => $amount],
+            ], 'Exact Amount (retailer verified)', 1.0, $reason, learnAlias: false);
 
+            $payment->update([
+                'status' => $this->statusAfterApply($payment),
+                'assigned_retailer_id' => $retailer->id,
+                'hint_retailer_id' => null,
+                'hint_score' => null,
+                'hint_reasoning' => null,
+            ]);
+
+            return 'auto';
+        }
+
+        $target = (float) $amount;
+        $combo = $this->findInvoiceCombination($open, $target, 1.0);
         if ($combo) {
             $targets = [];
             foreach ($combo as $invoice) {
                 $targets[] = ['invoice' => $invoice, 'amount' => $invoice->outstandingBalance()];
             }
+            $reason = sprintf(
+                'Sender matched %s (%.0f%% name). Invoice batch equals payment total.',
+                $retailer->name,
+                $nameScore * 100,
+            );
             $this->allocations->allocate(
                 $payment,
                 $targets,
-                'Split',
+                'Split (retailer verified)',
                 1.0,
-                'Batched invoices matched payment total for '.$retailer->name.'.',
-                true,
+                $reason,
+                learnAlias: false,
             );
-            $payment->update(['status' => 'allocated']);
+            $payment->update([
+                'status' => $this->statusAfterApply($payment),
+                'assigned_retailer_id' => $retailer->id,
+                'hint_retailer_id' => null,
+                'hint_score' => null,
+                'hint_reasoning' => null,
+            ]);
 
             return 'auto';
         }
 
-        return null;
+        if ($fromAssignment || $nameScore >= self::MIN_NAME_FOR_AUTO) {
+            $reason = sprintf(
+                'Sender matched %s (%.0f%% name). Applying to oldest open invoices (FIFO).',
+                $retailer->name,
+                $nameScore * 100,
+            );
+            $this->allocations->applyToOldestInvoices(
+                $payment,
+                $retailer->id,
+                $fromAssignment ? 'Manual Assignment' : 'FIFO (retailer verified)',
+                max($nameScore, 0.85),
+                $reason,
+                learnAlias: $fromAssignment,
+            );
+            $payment->update([
+                'status' => $this->statusAfterApply($payment),
+                'assigned_retailer_id' => $retailer->id,
+                'hint_retailer_id' => null,
+                'hint_score' => null,
+                'hint_reasoning' => null,
+            ]);
+
+            return 'auto';
+        }
+
+        return 'none';
     }
 
     private function tier2Weighted(Payment $payment, Collection $retailers, Collection $aliases): string
     {
         $bestScore = 0.0;
         $bestRetailer = null;
+        $bestNameScore = 0.0;
         $bestReason = '';
 
         foreach ($retailers as $retailer) {
             $nameScore = $this->nameScore($payment, $retailer, $aliases);
+            if ($nameScore < 0.35) {
+                continue;
+            }
+
             $open = Invoice::query()
                 ->where('business_id', $payment->business_id)
                 ->where('retailer_id', $retailer->id)
@@ -196,35 +263,41 @@ class ReconciliationService
             $amountScore = $this->amountFitScore($open, (float) $payment->unallocatedRemainder());
             $dateScore = $this->dateProximityScore($open, $payment);
 
-            $confidence = (0.5 * $nameScore) + (0.4 * $amountScore) + (0.1 * $dateScore);
+            $confidence = (0.55 * $nameScore) + (0.35 * $amountScore) + (0.10 * $dateScore);
 
             if ($confidence > $bestScore) {
                 $bestScore = $confidence;
+                $bestNameScore = $nameScore;
                 $bestRetailer = $retailer;
                 $bestReason = sprintf(
-                    '%.0f%% name similarity + %.0f%% amount fit + %.0f%% date proximity',
+                    'Name %.0f%% · amount fit %.0f%% · date %.0f%% — candidate %s',
                     $nameScore * 100,
                     $amountScore * 100,
                     $dateScore * 100,
+                    $retailer->name,
                 );
             }
         }
 
-        if ($bestScore >= self::AUTO_THRESHOLD && $bestRetailer) {
-            $learnAlias = $this->nameScore($payment, $bestRetailer, $aliases) >= 0.7;
+        $canAuto = $bestRetailer
+            && $bestScore >= self::AUTO_THRESHOLD
+            && $bestNameScore >= self::MIN_NAME_FOR_AUTO;
+
+        if ($canAuto) {
             $this->allocations->applyToOldestInvoices(
                 $payment,
                 $bestRetailer->id,
                 'Weighted Score',
                 $bestScore,
-                $bestReason,
-                $learnAlias,
+                $bestReason.' (auto requires strong sender match)',
+                learnAlias: false,
             );
             $payment->update([
-                'status' => 'allocated',
+                'status' => $this->statusAfterApply($payment),
                 'hint_retailer_id' => null,
                 'hint_score' => null,
                 'hint_reasoning' => null,
+                'assigned_retailer_id' => $bestRetailer->id,
             ]);
 
             return 'auto';
@@ -235,7 +308,7 @@ class ReconciliationService
                 'status' => 'pending_confirmation',
                 'hint_retailer_id' => $bestRetailer->id,
                 'hint_score' => $bestScore,
-                'hint_reasoning' => "Possibly {$bestRetailer->name}, score ".number_format($bestScore, 2),
+                'hint_reasoning' => $bestReason.' — confirm retailer before allocating.',
             ]);
             $this->ensureConfirmationRequest($payment, $bestRetailer);
 
@@ -247,11 +320,21 @@ class ReconciliationService
             'hint_retailer_id' => $bestRetailer?->id,
             'hint_score' => $bestScore > 0 ? $bestScore : null,
             'hint_reasoning' => $bestRetailer
-                ? "Weak candidate {$bestRetailer->name} (".number_format($bestScore, 2).')'
-                : 'No credible retailer candidate.',
+                ? $bestReason.' — insufficient confidence for auto match.'
+                : 'No credible retailer from sender identity. Amount-only matching is disabled.',
         ]);
 
         return 'unallocated';
+    }
+
+    private function statusAfterApply(Payment $payment): string
+    {
+        $payment->refresh();
+        if (bccomp($payment->unallocatedRemainder(), '0', 2) <= 0) {
+            return 'allocated';
+        }
+
+        return bccomp($payment->allocatedTotal(), '0', 2) > 0 ? 'partially_allocated' : 'unallocated';
     }
 
     private function identifyRetailer(Payment $payment, Collection $retailers, Collection $aliases, float $min): ?Retailer
@@ -272,7 +355,11 @@ class ReconciliationService
 
     private function nameScore(Payment $payment, Retailer $retailer, Collection $aliases): float
     {
-        $sender = $payment->sender_name_raw ?? '';
+        $sender = trim($payment->sender_name_raw ?? '');
+        if ($sender === '') {
+            return 0.0;
+        }
+
         $candidates = array_filter([
             $retailer->name,
             ...preg_split('/[,;|]/', (string) $retailer->known_alternate_accounts),
@@ -288,32 +375,27 @@ class ReconciliationService
         return StringSimilarity::bestAgainstHaystack($sender, $candidates);
     }
 
-  private function amountFitScore(Collection $open, float $amount): float
+    private function amountFitScore(Collection $open, float $amount): float
     {
         if ($open->isEmpty()) {
             return 0.0;
         }
 
-        $totalOutstanding = $open->sum(fn (Invoice $i) => (float) $i->outstandingBalance());
-
-        if (abs($totalOutstanding - $amount) < 0.01) {
-            return 1.0;
-        }
-
         foreach ($open as $invoice) {
-            if (abs((float) $invoice->outstandingBalance() - $amount) < 0.01) {
+            if (bccomp($invoice->outstandingBalance(), (string) $amount, 2) === 0) {
                 return 1.0;
             }
         }
 
         if ($this->findInvoiceCombination($open, $amount, 1.0)) {
-            return 1.0;
+            return 0.85;
         }
 
+        $totalOutstanding = $open->sum(fn (Invoice $i) => (float) $i->outstandingBalance());
         $diff = abs($totalOutstanding - $amount);
         $ratio = 1 - min(1, $diff / max($amount, 1));
 
-        return max(0, $ratio);
+        return max(0, $ratio * 0.5);
     }
 
     private function dateProximityScore(Collection $open, Payment $payment): float
@@ -344,7 +426,6 @@ class ReconciliationService
         }
 
         $limit = min($n, 15);
-        $best = null;
 
         for ($mask = 2; $mask < (1 << $limit); $mask++) {
             $sum = 0.0;
@@ -363,7 +444,7 @@ class ReconciliationService
             }
         }
 
-        return $best;
+        return null;
     }
 
     private function ensureConfirmationRequest(Payment $payment, Retailer $retailer): void

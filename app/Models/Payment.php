@@ -15,6 +15,7 @@ class Payment extends Model
         'business_id', 'transaction_reference', 'amount', 'date_received',
         'sender_name_raw', 'narration_text', 'method', 'status',
         'hint_retailer_id', 'hint_score', 'hint_reasoning',
+        'assigned_retailer_id', 'entry_type', 'unapplied_advance',
         'bank_statement_transaction_id',
     ];
 
@@ -24,7 +25,18 @@ class Payment extends Model
             'amount' => 'decimal:2',
             'date_received' => 'date',
             'hint_score' => 'decimal:4',
+            'unapplied_advance' => 'decimal:2',
         ];
+    }
+
+    public function assignedRetailer(): BelongsTo
+    {
+        return $this->belongsTo(Retailer::class, 'assigned_retailer_id');
+    }
+
+    public function isReconcilable(): bool
+    {
+        return $this->entry_type === 'customer_payment';
     }
 
     public function hintRetailer(): BelongsTo
@@ -54,7 +66,7 @@ class Payment extends Model
 
     public function refreshStatus(): void
     {
-        if (in_array($this->status, ['pending_confirmation', 'unallocated', 'disputed'], true)) {
+        if (in_array($this->status, ['pending_confirmation', 'disputed'], true)) {
             return;
         }
 

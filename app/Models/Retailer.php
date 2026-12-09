@@ -13,13 +13,14 @@ class Retailer extends Model
 
     protected $fillable = [
         'business_id', 'name', 'phone', 'email', 'reference_code', 'credit_limit',
-        'known_alternate_accounts', 'risk_score', 'risk_label',
+        'known_alternate_accounts', 'advance_balance', 'risk_score', 'risk_label',
     ];
 
     protected function casts(): array
     {
         return [
             'credit_limit' => 'decimal:2',
+            'advance_balance' => 'decimal:2',
         ];
     }
 
