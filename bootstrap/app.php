@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'business' => \App\Http\Middleware\EnsureBusinessUser::class,
             'superadmin.auth' => \App\Http\Middleware\EnsureSuperAdmin::class,
+            'retailer.auth' => \App\Http\Middleware\EnsureRetailer::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

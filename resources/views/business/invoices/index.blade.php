@@ -12,7 +12,7 @@
     <div class="tabletop"><h3>Invoice ledger</h3></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Invoice</th><th>Retailer</th><th>Issued</th><th>Amount</th><th>Outstanding</th><th>Status</th></tr></thead>
+        <thead><tr><th>Invoice</th><th>Retailer</th><th>Issued</th><th>Amount</th><th>Outstanding</th><th>Status</th><th></th></tr></thead>
         <tbody>
           @foreach ($invoices as $invoice)
             <tr>
@@ -22,6 +22,7 @@
               <td class="amount">{{ \App\Support\Money::pkr($invoice->amount) }}</td>
               <td class="amount">{{ \App\Support\Money::pkr($invoice->outstandingBalance()) }}</td>
               <td><span class="pill {{ $invoice->status === 'paid' ? 'success' : ($invoice->status === 'partially_paid' ? 'warning' : 'dangerpill') }}">{{ str_replace('_',' ', ucfirst($invoice->status)) }}</span></td>
+              <td><a class="btn sm" href="{{ route('business.invoices.edit', $invoice) }}">Edit</a></td>
             </tr>
           @endforeach
         </tbody>

@@ -70,9 +70,16 @@ class RetailerController extends Controller
             'email' => ['nullable', 'email', 'max:180'],
             'credit_limit' => ['nullable', 'numeric', 'min:0'],
             'known_alternate_accounts' => ['nullable', 'string'],
+            'portal_enabled' => ['nullable', 'boolean'],
+            'portal_password' => ['nullable', 'string', 'min:6', 'max:120'],
         ]);
 
-        $retailer->update($data);
+        $payload = collect($data)->except(['portal_password'])->all();
+        $payload['portal_enabled'] = $request->boolean('portal_enabled');
+        if ($request->filled('portal_password')) {
+            $payload['password'] = $request->input('portal_password');
+        }
+        $retailer->update($payload);
         $risk->refresh($retailer);
 
         return back()->with('status', 'Retailer updated.');

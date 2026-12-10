@@ -46,6 +46,10 @@ return [
             'driver' => 'session',
             'provider' => 'super_admins',
         ],
+        'retailer' => [
+            'driver' => 'session',
+            'provider' => 'retailers',
+        ],
     ],
 
     /*
@@ -73,6 +77,10 @@ return [
         'super_admins' => [
             'driver' => 'eloquent',
             'model' => \App\Models\SuperAdmin::class,
+        ],
+        'retailers' => [
+            'driver' => 'eloquent',
+            'model' => \App\Models\Retailer::class,
         ],
 
         // 'users' => [

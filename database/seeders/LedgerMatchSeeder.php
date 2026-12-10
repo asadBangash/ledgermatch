@@ -92,6 +92,13 @@ class LedgerMatchSeeder extends Seeder
             }
 
             $risk->refresh($retailer);
+
+            if ($row['reference_code'] === 'AT-045') {
+                $retailer->update([
+                    'portal_enabled' => true,
+                    'password' => 'retailer1234',
+                ]);
+            }
         }
 
         if (! Payment::query()->where('business_id', $business->id)->where('transaction_reference', 'TXN-DEMO-2041')->exists()) {

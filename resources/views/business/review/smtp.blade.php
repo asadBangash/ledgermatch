@@ -11,6 +11,11 @@
   </div>
 
   <div class="card" style="max-width:860px">
+    <div class="notice" style="margin-bottom:14px">
+      <b>Gmail / Google Workspace:</b> normal account passwords usually fail with <code>535 BadCredentials</code>.
+      Enable 2-Step Verification on the Google account, create an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">App Password</a> for “Mail”, and paste that 16-character password here (not your login password).
+      Use host <code>smtp.gmail.com</code>, port <code>587</code>, encryption <code>TLS</code>, username = full email address.
+    </div>
     <form method="POST" action="{{ route('business.smtp.update') }}">@csrf
       <div class="formgrid">
         <div class="formgroup full">

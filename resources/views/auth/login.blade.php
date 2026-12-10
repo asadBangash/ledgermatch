@@ -59,7 +59,8 @@
   </form>
 
   <div class="authswitch">
-    New wholesaler or distributor? <a class="link" href="{{ route('register') }}">Create a business account</a>
+    New wholesaler or distributor? <a class="link" href="{{ route('register') }}">Create a business account</a><br>
+    Retailer shop account? <a class="link" href="{{ route('retailer.login') }}">Retailer portal login</a>
   </div>
 </div>
 @endsection

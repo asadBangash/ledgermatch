@@ -2,7 +2,7 @@
 @section('content')
 <section id="retailers" class="view active">
   <div class="welcome">
-    <div><h1>Retailers</h1><p>Manage shopkeepers, contact details, reference codes and credit limits.</p></div>
+    <div><h1>Retailers</h1><p>Manage shopkeepers, contact details, reference codes, credit limits, and retailer portal access.</p></div>
     <button type="button" class="btn primary" onclick="document.getElementById('addRetailerForm').classList.toggle('hidden')">＋ Add retailer</button>
   </div>
 
@@ -30,7 +30,7 @@
     </div>
     <div class="table-wrap">
       <table id="retailerTable">
-        <thead><tr><th>Retailer</th><th>Reference code</th><th>Phone</th><th>Outstanding</th><th>Advance</th><th>Credit limit</th><th>Risk</th></tr></thead>
+        <thead><tr><th>Retailer</th><th>Reference code</th><th>Phone</th><th>Outstanding</th><th>Advance</th><th>Credit limit</th><th>Risk</th><th>Portal</th><th></th></tr></thead>
         <tbody>
           @foreach ($retailers as $retailer)
             @php
@@ -45,6 +45,18 @@
               <td class="amount">{{ \App\Support\Money::pkr($retailer->advance_balance) }}</td>
               <td>{{ \App\Support\Money::pkr($retailer->credit_limit) }}</td>
               <td><span class="pill {{ $pill }}">{{ ucfirst($retailer->risk_label ?? 'low') }} · {{ $retailer->risk_score ?? 0 }}</span></td>
+              <td>@if($retailer->portal_enabled)<span class="pill success">On</span>@else<span class="pill neutral">Off</span>@endif</td>
+              <td>
+                <button type="button" class="btn sm" data-edit-retailer
+                  data-id="{{ $retailer->id }}"
+                  data-name="{{ $retailer->name }}"
+                  data-phone="{{ $retailer->phone }}"
+                  data-email="{{ $retailer->email }}"
+                  data-credit="{{ $retailer->credit_limit }}"
+                  data-alternate="{{ $retailer->known_alternate_accounts }}"
+                  data-portal="{{ $retailer->portal_enabled ? '1' : '0' }}"
+                >Edit</button>
+              </td>
             </tr>
           @endforeach
         </tbody>
@@ -52,6 +64,41 @@
     </div>
     <div style="padding:12px 16px">{{ $retailers->links() }}</div>
   </div>
-  <div class="notice" style="margin-top:14px">Retailers are created and managed by the business owner. Retailers do not receive full workspace logins; they receive secure, limited confirmation links only when a payment needs verification.</div>
+  <div class="notice" style="margin-top:14px">Enable <b>Retailer portal</b> in Edit to let a shop sign in at <a href="{{ route('retailer.login') }}">/retailer/login</a> with email or reference code + portal password.</div>
 </section>
+
+<div id="editRetailerModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:560px">
+    <div class="cardhead"><h3>Edit retailer</h3><button type="button" class="btn ghost sm" onclick="document.getElementById('editRetailerModal').classList.add('hidden')">✕</button></div>
+    <form id="editRetailerForm" method="POST">@csrf @method('PUT')
+      <div class="formgrid">
+        <div class="formgroup"><label>Name</label><input class="field" name="name" id="erName" required></div>
+        <div class="formgroup"><label>Phone</label><input class="field" name="phone" id="erPhone"></div>
+        <div class="formgroup"><label>Email</label><input class="field" type="email" name="email" id="erEmail"></div>
+        <div class="formgroup"><label>Credit limit</label><input class="field" type="number" step="0.01" min="0" name="credit_limit" id="erCredit"></div>
+        <div class="formgroup full"><label>Known alternate accounts</label><input class="field" name="known_alternate_accounts" id="erAlternate"></div>
+        <div class="formgroup full switch-row"><div><b>Retailer portal access</b><div class="muted small">Allows login to view invoices &amp; payment history</div></div><input type="checkbox" name="portal_enabled" value="1" id="erPortal"></div>
+        <div class="formgroup full"><label>Portal password</label><input class="field" type="password" name="portal_password" placeholder="Set or change portal password (min 6 chars)"></div>
+      </div>
+      <div class="formactions"><button type="submit" class="btn primary">Save</button></div>
+    </form>
+  </div>
+</div>
+
+@push('scripts')
+<script>
+document.querySelectorAll('[data-edit-retailer]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById('editRetailerForm').action = '/app/retailers/' + btn.dataset.id;
+    document.getElementById('erName').value = btn.dataset.name || '';
+    document.getElementById('erPhone').value = btn.dataset.phone || '';
+    document.getElementById('erEmail').value = btn.dataset.email || '';
+    document.getElementById('erCredit').value = btn.dataset.credit || 0;
+    document.getElementById('erAlternate').value = btn.dataset.alternate || '';
+    document.getElementById('erPortal').checked = btn.dataset.portal === '1';
+    document.getElementById('editRetailerModal').classList.remove('hidden');
+  });
+});
+</script>
+@endpush
 @endsection

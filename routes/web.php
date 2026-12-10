@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Auth\BusinessAuthController;
+use App\Http\Controllers\Auth\RetailerAuthController;
 use App\Http\Controllers\Auth\SuperAdminAuthController;
+use App\Http\Controllers\Retailer\DashboardController as RetailerDashboardController;
 use App\Http\Controllers\Business\AllocationController;
 use App\Http\Controllers\Business\BankStatementController;
 use App\Http\Controllers\Business\DashboardController;
@@ -37,10 +39,19 @@ Route::middleware('guest')->group(function () {
     Route::get('/superadmin/login', [SuperAdminAuthController::class, 'showLogin'])->name('superadmin.login');
     Route::post('/superadmin/login', [SuperAdminAuthController::class, 'login']);
     Route::post('/superadmin/login/demo', [SuperAdminAuthController::class, 'demoLogin'])->name('superadmin.login.demo');
+
+    Route::get('/retailer/login', [RetailerAuthController::class, 'showLogin'])->name('retailer.login');
+    Route::post('/retailer/login', [RetailerAuthController::class, 'login']);
+    Route::post('/retailer/login/demo', [RetailerAuthController::class, 'demoLogin'])->name('retailer.login.demo');
 });
 
 Route::post('/logout', [BusinessAuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::post('/superadmin/logout', [SuperAdminAuthController::class, 'logout'])->middleware('superadmin.auth')->name('superadmin.logout');
+Route::post('/retailer/logout', [RetailerAuthController::class, 'logout'])->middleware('retailer.auth')->name('retailer.logout');
+
+Route::middleware('retailer.auth')->prefix('retailer')->name('retailer.')->group(function () {
+    Route::get('/dashboard', [RetailerDashboardController::class, 'index'])->name('dashboard');
+});
 
 Route::get('/confirm/{token}', [RetailerConfirmationController::class, 'show'])->name('confirmation.show');
 Route::post('/confirm/{token}', [RetailerConfirmationController::class, 'submit'])->name('confirmation.submit');
@@ -50,10 +61,13 @@ Route::middleware(['auth', 'business'])->prefix('app')->name('business.')->group
 
     Route::get('/retailers', [RetailerController::class, 'index'])->name('retailers.index');
     Route::post('/retailers', [RetailerController::class, 'store'])->name('retailers.store');
+    Route::put('/retailers/{retailer}', [RetailerController::class, 'update'])->name('retailers.update');
 
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
     Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
+    Route::get('/invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit');
+    Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update');
 
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');

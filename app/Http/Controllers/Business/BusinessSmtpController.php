@@ -57,6 +57,9 @@ class BusinessSmtpController extends Controller
     public function testConnection(Request $request, SmtpTransportService $transport)
     {
         $config = $this->buildConfigFromRequest($request);
+        if (blank($config['password'])) {
+            return back()->with('error', 'No SMTP password on file. Enter your password (Gmail: use a 16-character App Password), save settings, then test again.');
+        }
         $result = $transport->testConnection($config);
         $this->persistTestResult($config, $result['ok'], connection: true);
 
