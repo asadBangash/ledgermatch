@@ -65,6 +65,7 @@ class PlanController extends Controller
             'price_pkr' => ['required', 'numeric', 'min:0'],
             'max_retailers' => ['required', 'integer', 'min:1'],
             'features' => ['nullable', 'string'],
+            'stripe_price_id' => ['nullable', 'string', 'max:120'],
         ]);
 
         $plan->update($data);

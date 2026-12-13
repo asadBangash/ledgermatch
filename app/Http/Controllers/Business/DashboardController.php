@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Business;
 
 use App\Http\Controllers\Controller;
-use App\Models\Dispute;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Retailer;
@@ -38,7 +37,6 @@ class DashboardController extends Controller
             ->limit(4)
             ->get();
 
-        $disputeCount = Dispute::query()->where('business_id', $businessId)->where('status', 'open')->count();
         $unallocatedCount = Payment::query()->where('business_id', $businessId)->where('status', 'unallocated')->count();
 
         return view('business.dashboard', [
@@ -52,7 +50,6 @@ class DashboardController extends Controller
             'kpiPending' => str_pad((string) $pendingCount, 2, '0', STR_PAD_LEFT),
             'riskRetailers' => $riskRetailers,
             'pendingCount' => $pendingCount,
-            'disputeCount' => $disputeCount,
             'unallocatedCount' => $unallocatedCount,
             'aging' => $this->agingBuckets($businessId),
         ]);

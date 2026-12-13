@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('ledgermatch:process-reminders')->dailyAt('08:00');
     })
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->validateCsrfTokens(except: [
+            'stripe/webhook',
+        ]);
         $middleware->alias([
             'business' => \App\Http\Middleware\EnsureBusinessUser::class,
             'superadmin.auth' => \App\Http\Middleware\EnsureSuperAdmin::class,

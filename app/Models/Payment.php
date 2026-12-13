@@ -15,7 +15,7 @@ class Payment extends Model
         'business_id', 'transaction_reference', 'amount', 'date_received',
         'sender_name_raw', 'narration_text', 'method', 'status',
         'hint_retailer_id', 'hint_score', 'hint_reasoning',
-        'assigned_retailer_id', 'entry_type', 'unapplied_advance',
+        'assigned_retailer_id', 'entry_type', 'unapplied_advance', 'status_note',
         'bank_statement_transaction_id',
     ];
 
@@ -66,7 +66,7 @@ class Payment extends Model
 
     public function refreshStatus(): void
     {
-        if (in_array($this->status, ['pending_confirmation', 'disputed'], true)) {
+        if ($this->status === 'pending_confirmation') {
             return;
         }
 

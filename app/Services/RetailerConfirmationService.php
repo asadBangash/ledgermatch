@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\ConfirmationClaim;
 use App\Models\ConfirmationRequest;
-use App\Models\Dispute;
 use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
 
@@ -56,18 +55,16 @@ class RetailerConfirmationService
 
         if ($otherClaims) {
             DB::transaction(function () use ($payment) {
-                $payment->update(['status' => 'disputed']);
-                Dispute::query()->firstOrCreate(
-                    ['payment_id' => $payment->id],
-                    [
-                        'business_id' => $payment->business_id,
-                        'reason' => 'Multiple retailers claimed the same payment.',
-                        'status' => 'open',
-                    ]
-                );
+                $payment->update([
+                    'status' => 'unallocated',
+                    'status_note' => 'Conflicting retailer confirmation claims.',
+                    'hint_retailer_id' => null,
+                    'hint_score' => null,
+                    'hint_reasoning' => 'Ambiguous: two possible retailers',
+                ]);
             });
 
-            return ['ok' => false, 'message' => 'This payment is under review.'];
+            return ['ok' => false, 'message' => 'This payment could not be confirmed automatically. The distributor will review it.'];
         }
 
         DB::transaction(function () use ($request, $payment) {

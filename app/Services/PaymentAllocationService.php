@@ -72,7 +72,7 @@ class PaymentAllocationService
                 $remaining = '0.00';
             }
 
-            if (! in_array($payment->status, ['pending_confirmation', 'disputed'], true)) {
+            if ($payment->status !== 'pending_confirmation') {
                 $payment->refreshStatus();
             }
 

@@ -49,11 +49,21 @@ Super Admin MFA field is simulated (any 4–6 digit code works when password is 
 
 Original static files: `_prototype/index.html`, `_prototype/LedgerMatch_Developer_Specification.pdf`.
 
+## Stripe subscriptions (business billing)
+
+Super Admin configures platform-wide Stripe under **Super Admin → Platform Settings → Subscription billing**:
+
+1. Enable checkout and paste **publishable**, **secret**, and **webhook** keys from [Stripe Dashboard](https://dashboard.stripe.com/) (test keys for development).
+2. Register webhook URL: `{APP_URL}/stripe/webhook` with events `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`.
+3. Under **Plans & Subscriptions**, set each plan’s **Stripe Price ID** (`price_…`) to match a recurring Price in Stripe (currency should match how you bill — e.g. PKR or USD per your Stripe account).
+
+Business owners pay from **Subscription & billing** in the workspace sidebar (`/app/subscription`).
+
 ## Key modules
 
 - Multi-tenant business workspace (`business_id` scoping + middleware)
 - Separate Super Admin guard (`superadmin`)
-- Two-tier reconciliation (`App\Services\ReconciliationService`) — sender identity required before amount rules; trusted aliases only from reference code, retailer confirmation, or manual assignment; amount-only global matching disabled
+- Two-tier reconciliation (`App\Services\ReconciliationService`) — sender identity required before amount rules; trusted aliases only from reference code, retailer confirmation, or manual assignment; amount-only global matching disabled; equally plausible retailers (scores within 0.05) stay unallocated (disputes removed from product)
 - Bank CSV/Excel import, allocations, reversals, aliases, retailer confirmation links (`/confirm/{token}`)
 - Collection reminder emails (automatic scheduler + manual send) with per-business SMTP (platform or custom)
 - **Ask Your Ledger**: predefined questions answered from live database queries (no external AI APIs)

@@ -28,7 +28,7 @@
       <form class="filters" method="GET">
         <select class="field" name="status">
           <option value="">All statuses</option>
-          @foreach (['unallocated','partially_allocated','allocated','pending_confirmation','disputed'] as $st)
+          @foreach (['unallocated','partially_allocated','allocated','pending_confirmation'] as $st)
             <option value="{{ $st }}" @selected(request('status')===$st)>{{ str_replace('_',' ',ucfirst($st)) }}</option>
           @endforeach
         </select>

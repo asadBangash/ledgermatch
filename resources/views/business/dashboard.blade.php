@@ -54,7 +54,7 @@
           </div>
         @endforeach
       </div>
-      <div class="notice" style="margin:16px 0 0">Aging excludes pending, unallocated and disputed payments until they are validly allocated.</div>
+      <div class="notice" style="margin:16px 0 0">Aging excludes pending and unallocated payments until they are validly allocated.</div>
     </div>
 
     <div class="card">
@@ -87,7 +87,6 @@
     <div class="card">
       <div class="cardhead"><h3>Pending actions</h3><a href="{{ route('business.pending.index') }}" class="btn ghost sm">Review queue</a></div>
       <div class="metricline"><span>Payments awaiting retailer confirmation</span><b>{{ str_pad((string)$pendingCount, 2, '0', STR_PAD_LEFT) }}</b></div>
-      <div class="metricline"><span>Disputed payment claims</span><b style="color:var(--red)">{{ str_pad((string)$disputeCount, 2, '0', STR_PAD_LEFT) }}</b></div>
       <div class="metricline"><span>Unallocated transactions</span><b>{{ $unallocatedCount }}</b></div>
     </div>
     <div class="card">

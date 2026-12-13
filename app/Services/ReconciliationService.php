@@ -47,10 +47,6 @@ class ReconciliationService
                 ->get();
 
             foreach ($payments as $payment) {
-                if ($payment->status === 'disputed') {
-                    continue;
-                }
-
                 $result = $this->matchPayment($payment);
 
                 match ($result) {
@@ -243,6 +239,8 @@ class ReconciliationService
     {
         $bestScore = 0.0;
         $bestRetailer = null;
+        $secondScore = 0.0;
+        $secondRetailer = null;
         $bestNameScore = 0.0;
         $bestReason = '';
 
@@ -266,6 +264,8 @@ class ReconciliationService
             $confidence = (0.55 * $nameScore) + (0.35 * $amountScore) + (0.10 * $dateScore);
 
             if ($confidence > $bestScore) {
+                $secondScore = $bestScore;
+                $secondRetailer = $bestRetailer;
                 $bestScore = $confidence;
                 $bestNameScore = $nameScore;
                 $bestRetailer = $retailer;
@@ -276,7 +276,21 @@ class ReconciliationService
                     $dateScore * 100,
                     $retailer->name,
                 );
+            } elseif ($confidence > $secondScore) {
+                $secondScore = $confidence;
+                $secondRetailer = $retailer;
             }
+        }
+
+        if ($bestRetailer && $secondRetailer && abs($bestScore - $secondScore) <= 0.05) {
+            $payment->update([
+                'status' => 'unallocated',
+                'hint_retailer_id' => null,
+                'hint_score' => $bestScore,
+                'hint_reasoning' => 'Ambiguous: two possible retailers',
+            ]);
+
+            return 'unallocated';
         }
 
         $canAuto = $bestRetailer

@@ -11,6 +11,7 @@
       </div>
       <div class="formactions">
         <button class="btn primary" type="submit">Save settings</button>
+        <a class="btn ghost sm" href="{{ route('business.subscription.index') }}">Subscription &amp; billing</a>
         <a class="btn ghost sm" href="{{ route('business.smtp.index') }}">Email / SMTP configuration</a>
       </div>
     </form>

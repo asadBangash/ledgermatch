@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Business;
 use App\Http\Controllers\Controller;
 use App\Models\CollectionReminder;
 use App\Models\ConfirmationRequest;
-use App\Models\Dispute;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Retailer;
@@ -57,19 +56,6 @@ class ReviewController extends Controller
         ]);
     }
 
-    public function disputes()
-    {
-        $disputes = Dispute::query()
-            ->with('payment')
-            ->where('business_id', auth()->user()->business_id)
-            ->latest()
-            ->paginate(20);
-
-        return view('business.review.disputes', compact('disputes') + [
-            'activeView' => 'disputes',
-            'pageTitle' => 'Disputes',
-        ]);
-    }
 
     public function aliases()
     {

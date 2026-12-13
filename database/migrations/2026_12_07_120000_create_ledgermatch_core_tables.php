@@ -145,7 +145,6 @@ return new class extends Migration
                 'partially_allocated',
                 'pending_confirmation',
                 'unallocated',
-                'disputed',
             ])->default('unallocated');
             $table->foreignId('hint_retailer_id')->nullable()->constrained('retailers')->nullOnDelete();
             $table->decimal('hint_score', 5, 4)->nullable();
@@ -201,15 +200,6 @@ return new class extends Migration
             $table->foreignId('retailer_id')->constrained()->cascadeOnDelete();
             $table->string('claimed_transaction_id');
             $table->boolean('is_valid')->default(false);
-            $table->timestamps();
-        });
-
-        Schema::create('disputes', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('business_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('payment_id')->constrained()->cascadeOnDelete();
-            $table->enum('status', ['open', 'resolved', 'dismissed'])->default('open');
-            $table->text('reason')->nullable();
             $table->timestamps();
         });
 
@@ -274,7 +264,6 @@ return new class extends Migration
         Schema::dropIfExists('audit_logs');
         Schema::dropIfExists('reconciliation_runs');
         Schema::dropIfExists('collection_reminders');
-        Schema::dropIfExists('disputes');
         Schema::dropIfExists('confirmation_claims');
         Schema::dropIfExists('confirmation_requests');
         Schema::dropIfExists('sender_aliases');

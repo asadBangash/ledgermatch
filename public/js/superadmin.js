@@ -6,7 +6,7 @@ function globalAdminSearchNav(q) {
 }
 
 function switchAdminSettingsTab(tabKey, btnEl) {
-  ['general', 'email', 'notifications', 'security'].forEach(k => {
+  ['general', 'email', 'notifications', 'billing', 'security'].forEach(k => {
     const cap = k.charAt(0).toUpperCase() + k.slice(1);
     const el = document.getElementById('admTab' + cap);
     if (el) {
@@ -16,5 +16,13 @@ function switchAdminSettingsTab(tabKey, btnEl) {
   document.querySelectorAll('#adminSettings .subtab').forEach(b => b.classList.remove('active'));
   if (btnEl) {
     btnEl.classList.add('active');
+  }
+  const smtp = document.getElementById('admSmtpCard');
+  const stripe = document.getElementById('admStripeCard');
+  if (smtp) {
+    smtp.classList.toggle('hidden', tabKey !== 'email');
+  }
+  if (stripe) {
+    stripe.classList.toggle('hidden', tabKey !== 'billing');
   }
 }

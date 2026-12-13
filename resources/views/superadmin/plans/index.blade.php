@@ -31,6 +31,7 @@
           <div class="formgrid">
             <div class="formgroup"><label>Monthly Price (PKR)</label><input class="field" type="number" name="price_pkr" value="{{ (int)$plan->price_pkr }}"></div>
             <div class="formgroup"><label>Max Retailers</label><input class="field" type="number" name="max_retailers" value="{{ $plan->max_retailers }}"></div>
+            <div class="formgroup full"><label>Stripe Price ID</label><input class="field" name="stripe_price_id" value="{{ $plan->stripe_price_id }}" placeholder="price_… from Stripe Dashboard"></div>
             <div class="formgroup full"><label>Plan Summary</label><input class="field" name="features" value="{{ $plan->features }}"></div>
           </div>
           <div class="formactions" style="margin-top:12px"><button type="submit" class="btn sm">Edit pricing &amp; limits</button></div>

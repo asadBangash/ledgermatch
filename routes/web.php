@@ -16,7 +16,10 @@ use App\Http\Controllers\Business\BusinessSmtpController;
 use App\Http\Controllers\Business\CreditLimitController;
 use App\Http\Controllers\Business\ReminderController;
 use App\Http\Controllers\Business\ReviewController;
+use App\Http\Controllers\Business\SubscriptionController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SuperAdmin\SmtpController as SuperAdminSmtpController;
+use App\Http\Controllers\SuperAdmin\StripeController as SuperAdminStripeController;
 use App\Http\Controllers\Public\RetailerConfirmationController;
 use App\Http\Controllers\SuperAdmin\AuditController as SuperAdminAuditController;
 use App\Http\Controllers\SuperAdmin\BusinessController as SuperAdminBusinessController;
@@ -53,6 +56,8 @@ Route::middleware('retailer.auth')->prefix('retailer')->name('retailer.')->group
     Route::get('/dashboard', [RetailerDashboardController::class, 'index'])->name('dashboard');
 });
 
+Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
+
 Route::get('/confirm/{token}', [RetailerConfirmationController::class, 'show'])->name('confirmation.show');
 Route::post('/confirm/{token}', [RetailerConfirmationController::class, 'submit'])->name('confirmation.submit');
 
@@ -81,7 +86,6 @@ Route::middleware(['auth', 'business'])->prefix('app')->name('business.')->group
 
     Route::get('/pending', [ReviewController::class, 'pending'])->name('pending.index');
     Route::get('/unallocated', [ReviewController::class, 'unallocated'])->name('unallocated.index');
-    Route::get('/disputes', [ReviewController::class, 'disputes'])->name('disputes.index');
     Route::get('/allocations', [AllocationController::class, 'index'])->name('allocations.index');
     Route::get('/allocations/export', [AllocationController::class, 'export'])->name('allocations.export');
     Route::post('/allocations/{allocation}/reverse', [AllocationController::class, 'reverse'])->name('allocations.reverse');
@@ -100,6 +104,10 @@ Route::middleware(['auth', 'business'])->prefix('app')->name('business.')->group
     Route::post('/settings/smtp/test-connection', [BusinessSmtpController::class, 'testConnection'])->name('smtp.test-connection');
     Route::post('/settings/smtp/test-email', [BusinessSmtpController::class, 'sendTestEmail'])->name('smtp.test-email');
     Route::get('/reports', [ReviewController::class, 'reports'])->name('reports.index');
+    Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscription.index');
+    Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
+    Route::get('/subscription/success', [SubscriptionController::class, 'success'])->name('subscription.success');
+    Route::post('/subscription/portal', [SubscriptionController::class, 'portal'])->name('subscription.portal');
     Route::get('/settings', [ReviewController::class, 'settings'])->name('settings.index');
     Route::post('/settings', [ReviewController::class, 'updateSettings'])->name('settings.update');
     Route::get('/profile', [ReviewController::class, 'profile'])->name('profile.index');
@@ -126,5 +134,7 @@ Route::middleware('superadmin.auth')->prefix('superadmin')->name('superadmin.')-
     Route::post('/settings/smtp', [SuperAdminSmtpController::class, 'update'])->name('settings.smtp.update');
     Route::post('/settings/smtp/test-connection', [SuperAdminSmtpController::class, 'testConnection'])->name('settings.smtp.test-connection');
     Route::post('/settings/smtp/test-email', [SuperAdminSmtpController::class, 'sendTestEmail'])->name('settings.smtp.test-email');
+    Route::post('/settings/stripe', [SuperAdminStripeController::class, 'update'])->name('settings.stripe.update');
+    Route::post('/settings/stripe/test-connection', [SuperAdminStripeController::class, 'testConnection'])->name('settings.stripe.test-connection');
     Route::get('/audit-logs', [SuperAdminAuditController::class, 'index'])->name('audit.index');
 });

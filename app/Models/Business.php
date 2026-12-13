@@ -14,7 +14,8 @@ class Business extends Model
     protected $fillable = [
         'code', 'name', 'owner_name', 'email', 'phone', 'city', 'status',
         'subscription_plan_id', 'subscription_status', 'subscription_expires_at',
-        'subscription_amount', 'subscription_cycle', 'registered_at',
+        'subscription_amount', 'subscription_cycle', 'stripe_customer_id',
+        'stripe_subscription_id', 'registered_at',
     ];
 
     protected function casts(): array

@@ -38,10 +38,10 @@ const state = {
 const ownerTitles = {
   dashboard:"Dashboard", retailers:"Retailers", invoices:"Invoices", invoiceform:"Create invoice",
   payments:"Payments", bank:"Bank statement upload", reconciliation:"Reconciliation",
-  pending:"Pending confirmation", unallocated:"Unallocated cash", disputes:"Disputes",
+  pending:"Pending confirmation", unallocated:"Unallocated cash",
   allocations:"Allocation audit", aliases:"Learned aliases", credit:"Credit limits",
   risk:"Retailer risk", aging:"Outstanding & aging", reminders:"Collection reminders",
-  ask:"Ask Your Ledger", reports:"Reports & analytics", settings:"Business settings",
+  ask:"Ask Your Ledger", reports:"Reports & analytics", subscription:"Subscription & billing", settings:"Business settings",
   profile:"Owner profile", retailerportal:"Retailer confirmation"
 };
 

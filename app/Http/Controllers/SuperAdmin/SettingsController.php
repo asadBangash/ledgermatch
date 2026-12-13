@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformSetting;
 use App\Models\PlatformSmtpConfig;
+use App\Models\PlatformStripeConfig;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
 
@@ -16,6 +17,7 @@ class SettingsController extends Controller
             'activeView' => 'adminSettings',
             'pageTitle' => 'Platform Settings',
             'platformSmtp' => PlatformSmtpConfig::current(),
+            'platformStripe' => PlatformStripeConfig::current(),
             'settings' => [
                 'platform_name' => PlatformSetting::getValue('platform_name', 'LedgerMatch'),
                 'trial_days' => PlatformSetting::getValue('trial_days', '14'),
@@ -26,7 +28,7 @@ class SettingsController extends Controller
                 'smtp_encryption' => PlatformSetting::getValue('smtp_encryption', 'TLS'),
                 'alert_signup' => PlatformSetting::getValue('alert_signup', '1'),
                 'alert_expiry' => PlatformSetting::getValue('alert_expiry', '1'),
-                'alert_disputes' => PlatformSetting::getValue('alert_disputes', '1'),
+                'alert_elevated_claims' => PlatformSetting::getValue('alert_elevated_claims', '1'),
                 'enforce_admin_2fa' => PlatformSetting::getValue('enforce_admin_2fa', '1'),
                 'tenant_isolation' => PlatformSetting::getValue('tenant_isolation', '1'),
                 'session_idle' => PlatformSetting::getValue('session_idle', '30'),
@@ -49,7 +51,7 @@ class SettingsController extends Controller
             }
         }
 
-        foreach (['alert_signup', 'alert_expiry', 'alert_disputes', 'enforce_admin_2fa', 'tenant_isolation'] as $toggle) {
+        foreach (['alert_signup', 'alert_expiry', 'alert_elevated_claims', 'enforce_admin_2fa', 'tenant_isolation'] as $toggle) {
             PlatformSetting::setValue($toggle, $request->has($toggle) ? '1' : '0');
         }
 
