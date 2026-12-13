@@ -34,8 +34,6 @@ Route::redirect('/', '/login');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [BusinessAuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [BusinessAuthController::class, 'login']);
-    Route::post('/login/demo', [BusinessAuthController::class, 'demoLogin'])->name('login.demo');
-
     Route::get('/register', [BusinessAuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [BusinessAuthController::class, 'register']);
 

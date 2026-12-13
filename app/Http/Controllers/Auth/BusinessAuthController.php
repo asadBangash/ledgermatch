@@ -43,18 +43,6 @@ class BusinessAuthController extends Controller
         return redirect()->intended(route('business.dashboard'));
     }
 
-    public function demoLogin(Request $request, AuditLogService $audit)
-    {
-        $user = User::query()->where('email', 'assad@rehmandist.pk')->firstOrFail();
-
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        $audit->log('User Management', 'Signed in via Demo Business User shortcut', $user, $user->business_id);
-
-        return redirect()->route('business.dashboard')->with('status', 'Signed in as Demo Business User (Rehman Distributors).');
-    }
-
     public function showRegister()
     {
         return view('auth.register');

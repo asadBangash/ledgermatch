@@ -30,7 +30,7 @@
       </div>
       <div class="formgroup">
         <label>City *</label>
-        <select class="field" name="city">
+        <select class="field" name="city" required>
           @foreach (['Peshawar','D.I. Khan','Bannu','Mardan','Other'] as $city)
             <option @selected(old('city') === $city)>{{ $city }}</option>
           @endforeach

@@ -35,15 +35,14 @@ php artisan serve
 
 4. Open `http://127.0.0.1:8000/login` (or your Laragon vhost pointing to `/public`).
 
-## Test accounts (seeded)
+## Accounts
 
-| Role | URL | Email | Password |
-|------|-----|-------|----------|
-| Demo Business User | `/login` → **Demo Business User** button | `assad@rehmandist.pk` | `demo1234` |
-| Business Owner (same demo) | `/login` | `assad@rehmandist.pk` | `demo1234` |
-| Super Admin | `/superadmin/login` | `superadmin@ledgermatch.pk` | `admin2026!` |
+| Role | How to access |
+|------|----------------|
+| Business owner | **Register** at `/register`, then **Sign in** at `/login` with the email and password you chose. |
+| Super Admin (seeded) | `/superadmin/login` — `superadmin@ledgermatch.pk` / `admin2026!` (MFA code: any 4–6 digits when password is correct). Optional quick demo sign-in on the Super Admin login page. |
 
-Super Admin MFA field is simulated (any 4–6 digit code works when password is correct). Quick demo buttons are available on both login screens.
+After `migrate:fresh --seed`, a sample business (`assad@rehmandist.pk` / `demo1234`) still exists for development, but it is not linked from the public login page.
 
 ## Prototype reference
 

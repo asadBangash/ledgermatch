@@ -36,7 +36,7 @@
     </nav>
     <div class="sidebar-foot">
       <div id="sideTenantInfo">Tenant: {{ $business->name }} · Isolated Ledger</div>
-      <div class="small" style="margin-top:4px;color:#7186aa">Frontend Demo · No live backend</div>
+      <div class="small" style="margin-top:4px;color:#7186aa">Live workspace · {{ $business->city ?? 'PK' }}</div>
     </div>
   </aside>
 
