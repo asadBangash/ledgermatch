@@ -7,6 +7,8 @@ use App\Models\Business;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\NotificationService;
+use App\Services\SubscriptionStateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +42,12 @@ class BusinessAuthController extends Controller
             return back()->withErrors(['email' => 'This workspace is inactive or suspended.']);
         }
 
+        if ($user->business?->status === 'suspended') {
+            Auth::logout();
+
+            return back()->withErrors(['email' => 'This business is suspended. Contact support.']);
+        }
+
         return redirect()->intended(route('business.dashboard'));
     }
 
@@ -48,7 +56,7 @@ class BusinessAuthController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request, AuditLogService $audit)
+    public function register(Request $request, AuditLogService $audit, SubscriptionStateService $state, NotificationService $notifications)
     {
         $data = $request->validate([
             'owner_name' => ['required', 'string', 'max:120'],
@@ -59,7 +67,7 @@ class BusinessAuthController extends Controller
             'password' => ['required', 'confirmed', 'min:8'],
         ]);
 
-        $plan = SubscriptionPlan::query()->where('name', 'Starter Wholesale')->first();
+        $plan = $state->freePlan() ?? SubscriptionPlan::query()->where('code', 'FREE')->first();
 
         $user = DB::transaction(function () use ($data, $plan) {
             $business = Business::query()->create([
@@ -72,9 +80,11 @@ class BusinessAuthController extends Controller
                 'status' => 'active',
                 'subscription_plan_id' => $plan?->id,
                 'subscription_status' => 'active',
-                'subscription_expires_at' => now()->addYear(),
-                'subscription_amount' => $plan?->price_pkr ?? 8500,
+                'subscription_expires_at' => null,
+                'subscription_amount' => $plan?->price_pkr ?? 0,
                 'subscription_cycle' => 'Monthly',
+                'subscription_period_start' => now(),
+                'bank_imports_used' => 0,
                 'registered_at' => now(),
             ]);
 
@@ -100,6 +110,16 @@ class BusinessAuthController extends Controller
             $user->business_id,
             'Self-Registration',
         );
+
+        if ($notifications->signupAlertEnabled()) {
+            $notifications->notifySuperAdmins(
+                'business_signup',
+                'New business signup',
+                $data['business_name'].' registered from '.$data['city'].'.',
+                route('superadmin.businesses.show', $user->business_id),
+                'signup:'.$user->business_id,
+            );
+        }
 
         return redirect()->route('business.dashboard')->with('status', 'Workspace created for '.$data['business_name'].'.');
     }

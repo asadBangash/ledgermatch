@@ -23,16 +23,31 @@ class LedgerMatchSeeder extends Seeder
         );
 
         $plans = [
-            ['code' => 'PLN-1', 'name' => 'Starter Wholesale', 'price_pkr' => 8500, 'max_retailers' => 100, 'max_bank_uploads' => 25, 'features' => 'Tier-1 & Tier-2 matching, Aging & Credit limits'],
-            ['code' => 'PLN-2', 'name' => 'Growth Distributor', 'price_pkr' => 18500, 'max_retailers' => 300, 'max_bank_uploads' => 100, 'features' => 'Alias learning, Retailer self-confirmation, Reminders'],
-            ['code' => 'PLN-3', 'name' => 'Enterprise Wholesale', 'price_pkr' => 42000, 'max_retailers' => 1500, 'max_bank_uploads' => 500, 'features' => 'Multi-staff access, Ask Your Ledger, Priority exports'],
+            [
+                'code' => 'FREE', 'name' => 'Free', 'price_pkr' => 0, 'period_days' => 30, 'max_retailers' => 10,
+                'max_bank_uploads' => 3, 'max_staff_users' => 1, 'is_free' => true,
+                'features' => 'Tier-1 & Tier-2 matching, Aging, Credit limits',
+            ],
+            [
+                'code' => 'GROWTH', 'name' => 'Growth Distributor', 'price_pkr' => 999, 'period_days' => 30,
+                'max_retailers' => 300, 'max_bank_uploads' => 100, 'max_staff_users' => 3, 'is_free' => false,
+                'feature_alias_learning' => true, 'feature_retailer_self_confirmation' => true, 'feature_reminders' => true,
+                'features' => 'Free + alias learning, retailer self-confirmation, reminders',
+            ],
+            [
+                'code' => 'ENTERPRISE', 'name' => 'Enterprise Wholesale', 'price_pkr' => 1499, 'period_days' => 30,
+                'max_retailers' => 1500, 'max_bank_uploads' => 500, 'max_staff_users' => 10, 'is_free' => false,
+                'feature_alias_learning' => true, 'feature_retailer_self_confirmation' => true, 'feature_reminders' => true,
+                'feature_ask_your_ledger' => true, 'feature_priority_exports' => true, 'feature_multi_staff' => true,
+                'features' => 'Growth + multi-staff, Ask Your Ledger, priority exports',
+            ],
         ];
 
         foreach ($plans as $plan) {
             SubscriptionPlan::query()->updateOrCreate(['code' => $plan['code']], $plan + ['billing_cycle' => 'Monthly', 'is_active' => true]);
         }
 
-        $growth = SubscriptionPlan::query()->where('code', 'PLN-2')->first();
+        $growth = SubscriptionPlan::query()->where('code', 'GROWTH')->first();
 
         $business = Business::query()->updateOrCreate(
             ['email' => 'assad@rehmandist.pk'],
@@ -45,8 +60,10 @@ class LedgerMatchSeeder extends Seeder
                 'status' => 'active',
                 'subscription_plan_id' => $growth?->id,
                 'subscription_status' => 'active',
-                'subscription_expires_at' => now()->addYear(),
-                'subscription_amount' => 18500,
+                'subscription_expires_at' => now()->addMonth(),
+                'subscription_amount' => 999,
+                'subscription_period_start' => now(),
+                'bank_imports_used' => 0,
                 'subscription_cycle' => 'Monthly',
                 'registered_at' => now()->subMonths(11),
             ],

@@ -52,6 +52,7 @@
       <div class="top-actions">
         <span class="pill info" id="tenantPill">{{ $business->name }}</span>
         <input class="search" id="globalSearchInput" placeholder="⌕  Jump to screen or search..." oninput="globalSearchNav(this.value)">
+        @include('partials.notification-bell', ['recipientType' => 'user', 'recipientId' => auth()->id()])
         <button type="button" class="btn ghost sm" onclick="toast('Ledger isolation active: only your business records are shown.')">⛨ Isolated</button>
         <form method="POST" action="{{ route('logout') }}" style="display:inline">@csrf
           <button type="submit" class="btn danger sm">Logout</button>

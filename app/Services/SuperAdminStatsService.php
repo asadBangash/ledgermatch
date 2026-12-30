@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Business;
+use App\Models\SubscriptionPayment;
+use App\Services\SubscriptionStateService;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
@@ -19,17 +21,21 @@ class SuperAdminStatsService
         $suspendedBiz = Business::where('status', 'suspended')->count();
         $users = User::whereNotNull('business_id')->count();
         $activePlans = Business::where('subscription_status', 'active')->count();
-        $expiringSoon = Business::query()
-            ->where('subscription_status', 'active')
-            ->whereBetween('subscription_expires_at', [now(), now()->addDays(7)])
-            ->count();
-
         $paymentTotal = (float) Payment::sum('amount');
         $allocated = PaymentAllocation::query()->whereNull('reversed_at')->count();
         $paymentsCount = max(1, Payment::count());
         $matchRate = min(99.9, round(($allocated / $paymentsCount) * 100, 1));
 
+        $state = app(SubscriptionStateService::class);
+        $expiringSoon = Business::query()->get()->filter(function ($biz) use ($state) {
+            $s = $state->getSubscriptionState($biz);
+
+            return in_array($s['days_until_expiry'], [7, 6, 5, 4, 3, 2, 1, 0], true) && $s['state'] !== SubscriptionStateService::STATE_FREE;
+        })->count();
+
         return [
+            'pending_payment_proofs' => SubscriptionPayment::query()->where('status', 'pending')->count(),
+            'new_businesses_7d' => Business::query()->where('registered_at', '>=', now()->subDays(7))->count(),
             'businesses_total' => $totalBiz,
             'businesses_active' => $activeBiz,
             'businesses_suspended' => $suspendedBiz,

@@ -17,6 +17,19 @@
     </div>
   </div>
 
+  @if ($smtpWarning ?? false)
+    <div class="notice warn" style="margin-bottom:14px">SMTP is not configured — email copies of alerts will not be sent until you set up platform SMTP.</div>
+  @endif
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="cardhead"><h3>Needs attention</h3></div>
+    <div class="grid three">
+      <a href="{{ route('superadmin.payments.index') }}" class="metricline"><span>Payment proofs pending</span><b>{{ $s['pending_payment_proofs'] }}</b></a>
+      <a href="{{ route('superadmin.businesses.index') }}" class="metricline"><span>Plans expiring within 7 days</span><b>{{ $s['expiring_soon'] }}</b></a>
+      <a href="{{ route('superadmin.businesses.index') }}" class="metricline"><span>New businesses (7 days)</span><b>{{ $s['new_businesses_7d'] }}</b></a>
+    </div>
+  </div>
+
   <div class="grid stats-5">
     <div class="card stat" style="--tint:#ede9fe"><div class="label">Total businesses</div><div class="value" id="admStatBizTotal">{{ $s['businesses_total'] }}</div><div class="trend">Registered tenants</div><div class="stat-icon">🏢</div></div>
     <div class="card stat" style="--tint:#e3f8f0"><div class="label">Active businesses</div><div class="value" id="admStatBizActive">{{ $s['businesses_active'] }}</div><div class="trend">{{ $s['active_rate'] }}% active rate</div><div class="stat-icon">✓</div></div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Business;
 use App\Http\Controllers\Controller;
 use App\Models\BankStatement;
 use App\Services\BankStatementImportService;
+use App\Services\SubscriptionLimitService;
 use Illuminate\Http\Request;
 
 class BankStatementController extends Controller
@@ -21,8 +22,11 @@ class BankStatementController extends Controller
         ]);
     }
 
-    public function store(Request $request, BankStatementImportService $import)
+    public function store(Request $request, BankStatementImportService $import, SubscriptionLimitService $limits)
     {
+        $business = auth()->user()->business;
+        $limits->assertCanUploadBankStatement($business);
+
         $data = $request->validate([
             'statement' => ['required', 'file', 'mimes:csv,txt,xlsx,xls', 'max:15360'],
         ]);
@@ -32,6 +36,10 @@ class BankStatementController extends Controller
             $data['statement'],
             auth()->id(),
         );
+
+        if ($statement->status === 'processed') {
+            $limits->recordBankImport($business->fresh());
+        }
 
         $status = $statement->status === 'processed'
             ? "Imported {$statement->rows_imported} transactions ({$statement->rows_skipped} skipped/duplicate)."

@@ -51,6 +51,7 @@
       </div>
       <div class="top-actions">
         <span class="pill purplepill">Super Admin Session</span>
+        @include('partials.notification-bell', ['recipientType' => 'super_admin', 'recipientId' => auth('superadmin')->id()])
         <input class="search" id="adminGlobalSearch" placeholder="⌕  Filter platform..." oninput="globalAdminSearchNav(this.value)">
         <form method="POST" action="{{ route('superadmin.logout') }}" style="display:inline">@csrf
           <button type="submit" class="btn danger sm">Logout</button>

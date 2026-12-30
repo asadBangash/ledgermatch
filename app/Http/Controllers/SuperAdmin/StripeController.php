@@ -18,6 +18,13 @@ class StripeController extends Controller
             'webhook_secret' => ['nullable', 'string', 'max:255'],
         ]);
 
+        if ($request->filled('publishable_key') && ! str_starts_with($request->input('publishable_key'), 'pk_')) {
+            return back()->withErrors(['publishable_key' => 'Publishable key must start with pk_.']);
+        }
+        if ($request->filled('secret_key') && ! str_starts_with($request->input('secret_key'), 'sk_')) {
+            return back()->withErrors(['secret_key' => 'Secret key must start with sk_.']);
+        }
+
         $stripe = PlatformStripeConfig::current();
         $stripe->fill([
             'payments_enabled' => $request->has('payments_enabled'),

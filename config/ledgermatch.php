@@ -29,6 +29,7 @@ return [
         ['route' => 'superadmin.businesses.index', 'view' => 'adminBusinesses', 'icon' => '🏢', 'label' => 'Business Management', 'group' => 'Tenant & Access', 'title' => 'Business Management'],
         ['route' => 'superadmin.users.index', 'view' => 'adminUsers', 'icon' => '👥', 'label' => 'User Management', 'group' => null, 'title' => 'User Management'],
         ['route' => 'superadmin.plans.index', 'view' => 'adminPlans', 'icon' => '💳', 'label' => 'Plans & Subscriptions', 'group' => 'Commercial & System', 'title' => 'Plans & Subscriptions'],
+        ['route' => 'superadmin.payments.index', 'view' => 'adminPayments', 'icon' => '💰', 'label' => 'Payments queue', 'group' => null, 'title' => 'Subscription payments'],
         ['route' => 'superadmin.settings.index', 'view' => 'adminSettings', 'icon' => '⚙', 'label' => 'Platform Settings', 'group' => null, 'title' => 'Platform Settings'],
         ['route' => 'superadmin.audit.index', 'view' => 'adminAudit', 'icon' => '📜', 'label' => 'Audit Logs', 'group' => null, 'title' => 'Audit Logs'],
     ],

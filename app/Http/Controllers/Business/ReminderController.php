@@ -7,12 +7,15 @@ use App\Models\BusinessReminderSetting;
 use App\Models\CollectionReminder;
 use App\Models\Invoice;
 use App\Services\ReminderEmailService;
+use App\Services\SubscriptionLimitService;
 use Illuminate\Http\Request;
 
 class ReminderController extends Controller
 {
-    public function index(ReminderEmailService $emailService)
+    public function index(ReminderEmailService $emailService, SubscriptionLimitService $limits)
     {
+        $limits->assertFeature(auth()->user()->business, 'reminders', 'Collection reminders');
+
         $businessId = auth()->user()->business_id;
         $settings = BusinessReminderSetting::forBusiness($businessId);
         $eligible = $emailService->eligibleInvoices($businessId);
@@ -73,8 +76,10 @@ class ReminderController extends Controller
         return back()->with('status', 'Reminder settings saved.');
     }
 
-    public function send(Request $request, ReminderEmailService $service)
+    public function send(Request $request, ReminderEmailService $service, SubscriptionLimitService $limits)
     {
+        $limits->assertFeature(auth()->user()->business, 'reminders', 'Collection reminders');
+
         $data = $request->validate(['invoice_id' => ['required', 'exists:invoices,id']]);
         $invoice = Invoice::query()
             ->where('business_id', auth()->user()->business_id)

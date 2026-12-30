@@ -14,6 +14,7 @@ class Business extends Model
     protected $fillable = [
         'code', 'name', 'owner_name', 'email', 'phone', 'city', 'status',
         'subscription_plan_id', 'subscription_status', 'subscription_expires_at',
+        'subscription_period_start', 'bank_imports_used',
         'subscription_amount', 'subscription_cycle', 'stripe_customer_id',
         'stripe_subscription_id', 'registered_at',
     ];
@@ -22,6 +23,7 @@ class Business extends Model
     {
         return [
             'subscription_expires_at' => 'date',
+            'subscription_period_start' => 'datetime',
             'registered_at' => 'datetime',
             'subscription_amount' => 'decimal:2',
         ];
@@ -50,6 +52,11 @@ class Business extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function subscriptionPayments(): HasMany
+    {
+        return $this->hasMany(SubscriptionPayment::class);
     }
 
     public function isOperational(): bool

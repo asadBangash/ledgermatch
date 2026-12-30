@@ -26,7 +26,7 @@ class AdminDisplay
 
     public static function subscriptionLabel(Business $business): string
     {
-        return $business->subscription_status === 'active' ? 'Active' : 'Expired';
+        return app(\App\Services\SubscriptionStateService::class)->displayLabel($business);
     }
 
     public static function userRoleLabel(string $role): string

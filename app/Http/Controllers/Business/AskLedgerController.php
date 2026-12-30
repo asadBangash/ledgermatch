@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Business;
 use App\Http\Controllers\Controller;
 use App\Models\AskLedgerQuery;
 use App\Services\AskLedgerService;
+use App\Services\SubscriptionLimitService;
 use Illuminate\Http\Request;
 
 class AskLedgerController extends Controller
 {
-    public function index()
+    public function index(SubscriptionLimitService $limits)
     {
+        $limits->assertFeature(auth()->user()->business, 'ask_your_ledger', 'Ask Your Ledger');
+
         return view('business.review.ask', [
             'activeView' => 'ask',
             'pageTitle' => 'Ask Your Ledger',
@@ -18,8 +21,10 @@ class AskLedgerController extends Controller
         ]);
     }
 
-    public function query(Request $request, AskLedgerService $service)
+    public function query(Request $request, AskLedgerService $service, SubscriptionLimitService $limits)
     {
+        $limits->assertFeature(auth()->user()->business, 'ask_your_ledger', 'Ask Your Ledger');
+
         $data = $request->validate([
             'question_key' => ['required', 'string', 'max:80'],
         ]);

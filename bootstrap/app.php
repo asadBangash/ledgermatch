@@ -13,10 +13,14 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withSchedule(function ($schedule): void {
         $schedule->command('ledgermatch:process-reminders')->dailyAt('08:00');
+        $schedule->command('ledgermatch:process-subscriptions')->dailyAt('00:05')->timezone('Asia/Karachi');
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: [
             'stripe/webhook',
+        ]);
+        $middleware->appendToGroup('web', [
+            \App\Http\Middleware\SyncSubscriptionLifecycle::class,
         ]);
         $middleware->alias([
             'business' => \App\Http\Middleware\EnsureBusinessUser::class,

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Business;
 use App\Http\Controllers\Controller;
 use App\Models\Retailer;
 use App\Services\RetailerRiskService;
+use App\Services\SubscriptionLimitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -32,8 +33,10 @@ class RetailerController extends Controller
         ]);
     }
 
-    public function store(Request $request, RetailerRiskService $risk)
+    public function store(Request $request, RetailerRiskService $risk, SubscriptionLimitService $limits)
     {
+        $limits->assertCanAddRetailer(auth()->user()->business);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:180'],
             'phone' => ['nullable', 'string', 'max:32'],

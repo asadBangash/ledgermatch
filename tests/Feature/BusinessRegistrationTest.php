@@ -14,13 +14,16 @@ class BusinessRegistrationTest extends TestCase
     public function test_user_can_register_and_log_in(): void
     {
         SubscriptionPlan::query()->create([
-            'code' => 'PLN-1',
-            'name' => 'Starter Wholesale',
-            'price_pkr' => 8500,
+            'code' => 'FREE',
+            'name' => 'Free',
+            'price_pkr' => 0,
+            'period_days' => 30,
             'billing_cycle' => 'Monthly',
-            'max_retailers' => 100,
-            'max_bank_uploads' => 25,
+            'max_retailers' => 10,
+            'max_bank_uploads' => 3,
+            'max_staff_users' => 1,
             'is_active' => true,
+            'is_free' => true,
         ]);
 
         $this->post('/register', [
