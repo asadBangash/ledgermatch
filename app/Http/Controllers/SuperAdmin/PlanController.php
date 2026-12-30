@@ -20,6 +20,7 @@ class PlanController extends Controller
             'plans' => SubscriptionPlan::query()->orderBy('price_pkr')->get(),
             'businesses' => Business::query()->with('plan')->orderBy('name')->get(),
             'stateService' => $state,
+            'subFilter' => 'all',
         ]);
     }
 

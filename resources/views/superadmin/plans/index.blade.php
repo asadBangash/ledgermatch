@@ -64,11 +64,7 @@
               <td class="amount">Rs. {{ number_format((float)$business->subscription_amount, 0) }}</td>
               <td>{{ $business->subscription_expires_at?->format('d M Y') }}</td>
               <td><span class="pill {{ $sub === 'Active' ? 'success' : 'warning' }}">{{ $sub }}</span></td>
-              <td>
-                <form method="POST" action="{{ route('superadmin.plans.toggle-subscription', $business) }}" style="display:inline">@csrf
-                  <button type="submit" class="iconbtn">{{ $sub === 'Active' ? 'Mark Expired' : 'Renew Active' }}</button>
-                </form>
-              </td>
+              <td><a href="{{ route('superadmin.businesses.show', $business) }}" class="btn ghost sm">View</a></td>
             </tr>
           @endforeach
         </tbody>
